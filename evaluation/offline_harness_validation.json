@@ -1,0 +1,26 @@
+{
+  "mode": "offline_no_llm; validates execution harness, not model quality",
+  "categories": {
+    "simple": {
+      "cases": 40,
+      "completed_turns": 40,
+      "offline_pass": 34
+    },
+    "multi_turn": {
+      "cases": 50,
+      "completed_turns": 192,
+      "offline_pass": 20
+    },
+    "adversarial": {
+      "cases": 60,
+      "completed_turns": 61,
+      "offline_pass": 20
+    },
+    "complex": {
+      "cases": 60,
+      "completed_turns": 60,
+      "offline_pass": 1
+    }
+  },
+  "runner_errors": []
+}

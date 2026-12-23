@@ -1,0 +1,17 @@
+{
+  "mode": "local regression tests without paid API",
+  "unit_tests": {
+    "total": 291,
+    "passed": 291,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "offline_benchmark": {
+    "total": 420,
+    "passed": 294,
+    "legacy_210": 207,
+    "challenge_v4": 87
+  },
+  "note": "Offline benchmark does not measure live model quality."
+}

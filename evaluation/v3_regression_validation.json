@@ -1,0 +1,12 @@
+{
+  "mode": "offline unit/regression test suite; no live API",
+  "summary": {
+    "tests_run": 285,
+    "passed": 285,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 3.197
+  },
+  "failed_tests": []
+}

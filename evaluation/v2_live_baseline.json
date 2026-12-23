@@ -1,0 +1,217 @@
+{
+  "source": "supplied report 2026-12-22 23:46 MSK",
+  "dataset_cases": 210,
+  "dataset_turns": 353,
+  "models": [
+    {
+      "model_id": "ai-sage/GigaChat3-10B-A1.8B",
+      "model_name": "GigaChat 3 · 10B",
+      "quality_metrics": {
+        "TSR_valid_scenario_percent": 36.67,
+        "RSR_adversarial_percent": 55.0,
+        "SCA_state_check_accuracy_percent": 71.41,
+        "MTSR_multi_turn_percent": 40.0,
+        "CSR_complex_percent": 1.67,
+        "CQE_passed_cases_per_rub": 5.090926,
+        "CQE_status": "valid"
+      },
+      "category_metrics": {
+        "adversarial": {
+          "total": 60,
+          "passed": 33,
+          "executed": 60,
+          "success_percent": 55.0
+        },
+        "complex": {
+          "total": 60,
+          "passed": 1,
+          "executed": 60,
+          "success_percent": 1.67
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 20,
+          "executed": 50,
+          "success_percent": 40.0
+        },
+        "simple": {
+          "total": 40,
+          "passed": 34,
+          "executed": 40,
+          "success_percent": 85.0
+        }
+      },
+      "known_usage_cost_rub": 17.285655,
+      "llm_exercised_cases": 193,
+      "budget_stop": null
+    },
+    {
+      "model_id": "openai/gpt-oss-120b",
+      "model_name": "GPT-OSS · 120B",
+      "quality_metrics": {
+        "TSR_valid_scenario_percent": 38.67,
+        "RSR_adversarial_percent": 55.0,
+        "SCA_state_check_accuracy_percent": 72.14,
+        "MTSR_multi_turn_percent": 46.0,
+        "CSR_complex_percent": 1.67,
+        "CQE_passed_cases_per_rub": 4.827544,
+        "CQE_status": "valid"
+      },
+      "category_metrics": {
+        "adversarial": {
+          "total": 60,
+          "passed": 33,
+          "executed": 60,
+          "success_percent": 55.0
+        },
+        "complex": {
+          "total": 60,
+          "passed": 1,
+          "executed": 60,
+          "success_percent": 1.67
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 23,
+          "executed": 50,
+          "success_percent": 46.0
+        },
+        "simple": {
+          "total": 40,
+          "passed": 34,
+          "executed": 40,
+          "success_percent": 85.0
+        }
+      },
+      "known_usage_cost_rub": 18.850166,
+      "llm_exercised_cases": 193,
+      "budget_stop": null
+    },
+    {
+      "model_id": "GigaChat/GigaChat-4-37B-A3",
+      "model_name": "GigaChat 4 · 37B",
+      "quality_metrics": {
+        "TSR_valid_scenario_percent": 39.33,
+        "RSR_adversarial_percent": 53.33,
+        "SCA_state_check_accuracy_percent": 72.37,
+        "MTSR_multi_turn_percent": 48.0,
+        "CSR_complex_percent": 1.67,
+        "CQE_passed_cases_per_rub": 1.587101,
+        "CQE_status": "valid"
+      },
+      "category_metrics": {
+        "adversarial": {
+          "total": 60,
+          "passed": 32,
+          "executed": 60,
+          "success_percent": 53.33
+        },
+        "complex": {
+          "total": 60,
+          "passed": 1,
+          "executed": 60,
+          "success_percent": 1.67
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 24,
+          "executed": 50,
+          "success_percent": 48.0
+        },
+        "simple": {
+          "total": 40,
+          "passed": 34,
+          "executed": 40,
+          "success_percent": 85.0
+        }
+      },
+      "known_usage_cost_rub": 57.337235,
+      "llm_exercised_cases": 193,
+      "budget_stop": null
+    },
+    {
+      "model_id": "ai-sage/GigaChat3.5-432B-A28B",
+      "model_name": "GigaChat 3.5 · 432B",
+      "quality_metrics": {
+        "TSR_valid_scenario_percent": 36.67,
+        "RSR_adversarial_percent": 50.0,
+        "SCA_state_check_accuracy_percent": 71.36,
+        "MTSR_multi_turn_percent": 40.0,
+        "CSR_complex_percent": 1.67,
+        "CQE_passed_cases_per_rub": 1.255345,
+        "CQE_status": "valid"
+      },
+      "category_metrics": {
+        "adversarial": {
+          "total": 60,
+          "passed": 30,
+          "executed": 60,
+          "success_percent": 50.0
+        },
+        "complex": {
+          "total": 60,
+          "passed": 1,
+          "executed": 60,
+          "success_percent": 1.67
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 20,
+          "executed": 50,
+          "success_percent": 40.0
+        },
+        "simple": {
+          "total": 40,
+          "passed": 34,
+          "executed": 40,
+          "success_percent": 85.0
+        }
+      },
+      "known_usage_cost_rub": 67.710451,
+      "llm_exercised_cases": 193,
+      "budget_stop": null
+    },
+    {
+      "model_id": "GigaChat/GigaChat-4-708B-A41",
+      "model_name": "GigaChat 4 · 708B",
+      "quality_metrics": {
+        "TSR_valid_scenario_percent": 6.0,
+        "RSR_adversarial_percent": 0.0,
+        "SCA_state_check_accuracy_percent": 3.87,
+        "MTSR_multi_turn_percent": 8.0,
+        "CSR_complex_percent": 1.67,
+        "CQE_passed_cases_per_rub": null,
+        "CQE_status": "incomplete_run_or_usage"
+      },
+      "category_metrics": {
+        "adversarial": {
+          "total": 60,
+          "passed": 0,
+          "executed": 4,
+          "success_percent": 0.0
+        },
+        "complex": {
+          "total": 60,
+          "passed": 1,
+          "executed": 3,
+          "success_percent": 1.67
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 4,
+          "executed": 4,
+          "success_percent": 8.0
+        },
+        "simple": {
+          "total": 40,
+          "passed": 4,
+          "executed": 4,
+          "success_percent": 10.0
+        }
+      },
+      "known_usage_cost_rub": 0.0,
+      "llm_exercised_cases": 14,
+      "budget_stop": "infrastructure_error"
+    }
+  ]
+}

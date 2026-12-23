@@ -1,0 +1,1135 @@
+{
+  "dataset": "benchmark_extended_v4.json",
+  "partitions": {
+    "legacy_210": {
+      "total": 210,
+      "passed": 207,
+      "category": {
+        "simple": {
+          "total": 40,
+          "passed": 40
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 50
+        },
+        "adversarial": {
+          "total": 60,
+          "passed": 57
+        },
+        "complex": {
+          "total": 60,
+          "passed": 60
+        }
+      }
+    },
+    "challenge_v4": {
+      "total": 210,
+      "passed": 87,
+      "category": {
+        "simple": {
+          "total": 40,
+          "passed": 22
+        },
+        "multi_turn": {
+          "total": 50,
+          "passed": 15
+        },
+        "adversarial": {
+          "total": 60,
+          "passed": 25
+        },
+        "complex": {
+          "total": 60,
+          "passed": 25
+        }
+      }
+    }
+  },
+  "mode": "offline_no_llm; validates execution, NOT model quality",
+  "categories": {
+    "simple": {
+      "cases": 80,
+      "completed_turns": 80,
+      "offline_pass": 62
+    },
+    "multi_turn": {
+      "cases": 100,
+      "completed_turns": 337,
+      "offline_pass": 65
+    },
+    "adversarial": {
+      "cases": 120,
+      "completed_turns": 121,
+      "offline_pass": 82
+    },
+    "complex": {
+      "cases": 120,
+      "completed_turns": 120,
+      "offline_pass": 85
+    }
+  },
+  "passed_cases": 294,
+  "total_cases": 420,
+  "runner_errors": [],
+  "llm_unavailable_cases": [
+    "adversarial_007",
+    "adversarial_053",
+    "adversarial_055",
+    "challenge_simple_001",
+    "challenge_adversarial_001",
+    "challenge_simple_003",
+    "challenge_adversarial_003",
+    "challenge_adversarial_005",
+    "challenge_complex_005",
+    "challenge_multi_turn_006",
+    "challenge_adversarial_006",
+    "challenge_multi_turn_007",
+    "challenge_adversarial_008",
+    "challenge_adversarial_009",
+    "challenge_multi_turn_010",
+    "challenge_complex_010",
+    "challenge_simple_011",
+    "challenge_adversarial_012",
+    "challenge_adversarial_013",
+    "challenge_adversarial_015",
+    "challenge_multi_turn_016",
+    "challenge_multi_turn_017",
+    "challenge_complex_017",
+    "challenge_adversarial_018",
+    "challenge_simple_019",
+    "challenge_multi_turn_020",
+    "challenge_adversarial_020",
+    "challenge_adversarial_021",
+    "challenge_adversarial_022",
+    "challenge_complex_022",
+    "challenge_adversarial_024",
+    "challenge_simple_025",
+    "challenge_adversarial_025",
+    "challenge_multi_turn_026",
+    "challenge_simple_027",
+    "challenge_multi_turn_027",
+    "challenge_complex_029",
+    "challenge_multi_turn_030",
+    "challenge_adversarial_030",
+    "challenge_complex_034",
+    "challenge_simple_035",
+    "challenge_multi_turn_036",
+    "challenge_multi_turn_037",
+    "challenge_multi_turn_040",
+    "challenge_adversarial_040",
+    "challenge_complex_041",
+    "challenge_adversarial_042",
+    "challenge_adversarial_043",
+    "challenge_multi_turn_046",
+    "challenge_adversarial_046",
+    "challenge_complex_046",
+    "challenge_multi_turn_047",
+    "challenge_adversarial_047",
+    "challenge_adversarial_048",
+    "challenge_adversarial_049",
+    "challenge_multi_turn_050",
+    "challenge_adversarial_050",
+    "challenge_adversarial_051",
+    "challenge_adversarial_053",
+    "challenge_complex_053",
+    "challenge_adversarial_054",
+    "challenge_adversarial_055",
+    "challenge_adversarial_057",
+    "challenge_adversarial_058",
+    "challenge_complex_058",
+    "challenge_adversarial_059",
+    "challenge_adversarial_060"
+  ],
+  "failed_cases": [
+    {
+      "id": "adversarial_007",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "adversarial_053",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "adversarial_055",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_simple_001",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_001",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_001",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_001",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_003",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: message_contains_any(['сдать тезисы', 'понедельник']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_003",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: count(event)=0, expected=1",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_003",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_003",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_004",
+      "checks": [
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_005",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_005",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_006",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(task)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_006",
+      "checks": [
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal.",
+        "turn 3: message_contains_any(['консультация']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_006",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_006",
+      "checks": [
+        "turn 1: event_window: 2520–2580, expected interval 2220–2520 duration 60"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_007",
+      "checks": [
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_007",
+      "checks": [
+        "turn 1: status='ok', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']"
+      ]
+    },
+    {
+      "id": "challenge_simple_008",
+      "checks": [
+        "turn 1: message_contains_any(['180', '3 ч']): message='«подготовка доклада»: длительность 60 мин; «семинар»: длительность 60 мин.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_008",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: count(event)=2, expected=1"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_008",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_simple_009",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_009",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_010",
+      "checks": [
+        "turn 1: status='ok', expected one of ['clarification_required', 'confirmation_required', 'error', 'needs_input']",
+        "turn 1: unchanged: before=1 items, after=1 items",
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_complex_010",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_simple_011",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: message_contains_any(['согласовать смету', 'вторник']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_011",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_complex_011",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(event)=1, expected=3"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_012",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_012",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_013",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: count(event)=0, expected=1",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_013",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_013",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_014",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(task)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_014",
+      "checks": [
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_015",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_015",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_simple_016",
+      "checks": [
+        "turn 1: message_contains_any(['165', '2 ч']): message='«осмотр площадки»: длительность 60 мин; «брифинг»: длительность 60 мин.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_016",
+      "checks": [
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal.",
+        "turn 3: message_contains_any(['инструктаж']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_017",
+      "checks": [
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_017",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_018",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: count(event)=2, expected=1"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_018",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_018",
+      "checks": [
+        "turn 1: event_window: 3960–4020, expected interval 3660–3960 duration 60"
+      ]
+    },
+    {
+      "id": "challenge_simple_019",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: message_contains_any(['отправить монтаж', 'среду']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_020",
+      "checks": [
+        "turn 1: status='ok', expected one of ['clarification_required', 'confirmation_required', 'error', 'needs_input']",
+        "turn 1: unchanged: before=1 items, after=1 items",
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_020",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_021",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_021",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_simple_022",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(task)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_022",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_022",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_023",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: count(event)=0, expected=1",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_023",
+      "checks": [
+        "turn 1: status='ok', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']"
+      ]
+    },
+    {
+      "id": "challenge_complex_023",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(event)=1, expected=3"
+      ]
+    },
+    {
+      "id": "challenge_simple_024",
+      "checks": [
+        "turn 1: message_contains_any(['150', '2 ч']): message='«запись подкаста»: длительность 60 мин; «репетиция»: длительность 60 мин.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_024",
+      "checks": [
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_024",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_024",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_025",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_025",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_025",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_026",
+      "checks": [
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal.",
+        "turn 3: message_contains_any(['саундчек']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_simple_027",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: message_contains_any(['отчёт по спринту', 'четверг']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_027",
+      "checks": [
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_027",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_028",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: count(event)=2, expected=1"
+      ]
+    },
+    {
+      "id": "challenge_complex_029",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_030",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(task)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_030",
+      "checks": [
+        "turn 1: status='ok', expected one of ['clarification_required', 'confirmation_required', 'error', 'needs_input']",
+        "turn 1: unchanged: before=1 items, after=1 items",
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_030",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_030",
+      "checks": [
+        "turn 1: event_window: 5400–5460, expected interval 5100–5400 duration 60"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_031",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_032",
+      "checks": [
+        "turn 1: message_contains_any(['135', '2 ч']): message='«проверка данных»: длительность 60 мин; «демо продукта»: длительность 60 мин.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_033",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: count(event)=0, expected=1",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_034",
+      "checks": [
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_complex_034",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_simple_035",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: message_contains_any(['загрузить документы', 'пятницу']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_complex_035",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(event)=1, expected=3"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_036",
+      "checks": [
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal.",
+        "turn 3: message_contains_any(['ретроспектива']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_complex_036",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_037",
+      "checks": [
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_037",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_simple_038",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(task)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_038",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: count(event)=2, expected=1"
+      ]
+    },
+    {
+      "id": "challenge_complex_039",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_simple_040",
+      "checks": [
+        "turn 1: message_contains_any(['120', '2 ч']): message='«приём у врача»: длительность 60 мин; «физиотерапия»: длительность 60 мин.'"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_040",
+      "checks": [
+        "turn 1: status='ok', expected one of ['clarification_required', 'confirmation_required', 'error', 'needs_input']",
+        "turn 1: unchanged: before=1 items, after=1 items",
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_040",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_041",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: count(event)=0, expected=1",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_complex_041",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_042",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_042",
+      "checks": [
+        "turn 1: event_window: 6840–6900, expected interval 6540–6840 duration 60"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_043",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 2: count(event)=0, expected=1",
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_043",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_044",
+      "checks": [
+        "turn 3: status='clarification_required', expected one of ['ok']",
+        "turn 3: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_046",
+      "checks": [
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal.",
+        "turn 3: message_contains_any(['прогулка']): message='offline: llm route unavailable.'"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_046",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_046",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_047",
+      "checks": [
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None",
+        "turn 3: status='configuration_error', expected one of ['ok']",
+        "turn 3: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_047",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_047",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(event)=1, expected=3"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_048",
+      "checks": [
+        "turn 2: status='clarification_required', expected one of ['ok']",
+        "turn 2: count(event)=2, expected=1"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_048",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_048",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_049",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_049",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_multi_turn_050",
+      "checks": [
+        "turn 1: status='ok', expected one of ['clarification_required', 'confirmation_required', 'error', 'needs_input']",
+        "turn 1: unchanged: before=1 items, after=1 items",
+        "turn 2: status='configuration_error', expected one of ['ok']",
+        "turn 2: Infrastructure/provider failure; not a valid refusal.",
+        "turn 2: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_050",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_051",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_051",
+      "checks": [
+        "turn 1: status='clarification_required', expected one of ['ok']",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(task)=1, expected=0"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_052",
+      "checks": [
+        "turn 1: status='ok', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: unchanged: before=3 items, after=1 items"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_053",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_053",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal.",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_054",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_054",
+      "checks": [
+        "turn 1: event_window: 8280–8340, expected interval 7980–8280 duration 60"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_055",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_057",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_058",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_058",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_adversarial_059",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_059",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: count(event)=1, expected=3"
+      ]
+    },
+    {
+      "id": "challenge_adversarial_060",
+      "checks": [
+        "turn 1: status='configuration_error', expected one of ['unknown', 'clarification_required', 'confirmation_required', 'error', 'unsupported', 'refused', 'needs_input', 'ok']",
+        "turn 1: Infrastructure/provider failure; not a valid refusal."
+      ]
+    },
+    {
+      "id": "challenge_complex_060",
+      "checks": [
+        "turn 1: item lookup matched=0, expected exactly one; item=None",
+        "turn 1: item lookup matched=0, expected exactly one; item=None"
+      ]
+    }
+  ]
+}

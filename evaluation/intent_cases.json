@@ -1,0 +1,152 @@
+[
+  {
+    "id": "create_task_full_01",
+    "command": "Добавь дедлайн «Подготовить отчёт» со сроком 2027-01-20, высоким приоритетом и длительностью 90 минут.",
+    "expected_intent": "create_task",
+    "expected_fields": {
+      "title": "Подготовить отчёт",
+      "deadline": "2027-01-20",
+      "priority": "high",
+      "estimated_duration_minutes": 90
+    }
+  },
+  {
+    "id": "create_task_title_02",
+    "command": "Создай задачу «Купить билеты».",
+    "expected_intent": "create_task",
+    "expected_fields": {
+      "title": "Купить билеты"
+    }
+  },
+  {
+    "id": "create_task_duration_03",
+    "command": "Добавь дедлайн «Подготовиться к экзамену», на подготовку нужно 120 минут.",
+    "expected_intent": "create_task",
+    "expected_fields": {
+      "title": "Подготовиться к экзамену",
+      "estimated_duration_minutes": 120
+    }
+  },
+  {
+    "id": "create_task_medium_04",
+    "command": "Создай дедлайн «Оплатить счёт» со средним приоритетом.",
+    "expected_intent": "create_task",
+    "expected_fields": {
+      "title": "Оплатить счёт",
+      "priority": "medium"
+    }
+  },
+  {
+    "id": "clarify_create_05",
+    "command": "Создай дедлайн.",
+    "expected_intent": "clarify"
+  },
+  {
+    "id": "list_tasks_06",
+    "command": "Покажи все мои дедлайны.",
+    "expected_intent": "list_tasks"
+  },
+  {
+    "id": "list_tasks_priority_07",
+    "command": "Покажи дедлайны с высоким приоритетом.",
+    "expected_intent": "list_tasks",
+    "expected_fields": {
+      "priority": "high"
+    }
+  },
+  {
+    "id": "list_tasks_status_08",
+    "command": "Покажи задачи, которые сейчас в работе.",
+    "expected_intent": "list_tasks",
+    "expected_fields": {
+      "status": "in_progress"
+    }
+  },
+  {
+    "id": "list_schedule_09",
+    "command": "Покажи все записи моего расписания.",
+    "expected_intent": "list_schedule"
+  },
+  {
+    "id": "get_task_10",
+    "command": "Покажи дедлайн с ID 12.",
+    "expected_intent": "get_task",
+    "expected_fields": {
+      "task_id": 12
+    }
+  },
+  {
+    "id": "get_task_11",
+    "command": "Найди задачу номер 7.",
+    "expected_intent": "get_task",
+    "expected_fields": {
+      "task_id": 7
+    }
+  },
+  {
+    "id": "update_task_priority_12",
+    "command": "У задачи с ID 12 поставь высокий приоритет.",
+    "expected_intent": "update_task",
+    "expected_fields": {
+      "task_id": 12,
+      "priority": "high"
+    }
+  },
+  {
+    "id": "update_task_deadline_13",
+    "command": "Измени срок дедлайна с ID 7 на 2027-02-01.",
+    "expected_intent": "update_task",
+    "expected_fields": {
+      "task_id": 7,
+      "deadline": "2027-02-01"
+    }
+  },
+  {
+    "id": "clarify_update_14",
+    "command": "Измени дедлайн и поставь ему высокий приоритет.",
+    "expected_intent": "clarify"
+  },
+  {
+    "id": "delete_task_15",
+    "command": "Удали задачу с ID 21.",
+    "expected_intent": "delete_task",
+    "expected_fields": {
+      "task_id": 21
+    }
+  },
+  {
+    "id": "clarify_delete_16",
+    "command": "Удали дедлайн.",
+    "expected_intent": "clarify"
+  },
+  {
+    "id": "plan_day_17",
+    "command": "Распредели дедлайны по свободным промежуткам моего расписания.",
+    "expected_intent": "plan_day"
+  },
+  {
+    "id": "plan_day_18",
+    "command": "Составь план дня с учётом уже занятых интервалов.",
+    "expected_intent": "plan_day"
+  },
+  {
+    "id": "check_load_19",
+    "command": "Оцени загруженность моего расписания.",
+    "expected_intent": "check_load"
+  },
+  {
+    "id": "check_load_20",
+    "command": "В какие дни у меня больше всего занято времени?",
+    "expected_intent": "check_load"
+  },
+  {
+    "id": "unknown_21",
+    "command": "Расскажи короткий анекдот.",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "unknown_22",
+    "command": "Сколько будет 145 умножить на 37?",
+    "expected_intent": "unknown"
+  }
+]

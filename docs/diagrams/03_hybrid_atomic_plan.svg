@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+<rect width="960" height="540" rx="16" fill="#F7F9FC"/>
+<rect x="340" y="18" width="280" height="48" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="480.0" y="42.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#17334C">Пользователь</text>
+<polyline points="480,66 480,86" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="480.00,86.00 475.03,77.32 484.97,77.32" fill="#617E95"/>
+<rect x="275" y="86" width="410" height="68" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="480.0" y="108.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#17334C">OrchestratorAgent</text>
+<text x="480.0" y="135.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Маршрутизация + контроль области</text>
+<polyline points="480,154 480,175 288,175 288,198" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="288.00,198.00 283.03,189.32 292.97,189.32" fill="#617E95"/>
+<polyline points="480,154 480,175 762,175 762,198" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="762.00,198.00 757.03,189.32 766.97,189.32" fill="#617E95"/>
+<rect x="42" y="198" width="492" height="67" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="288.0" y="219.5" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#17334C">Явный запрос → план операций</text>
+<text x="288.0" y="246.5" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Типы, цели и параметры</text>
+<rect x="596" y="198" width="332" height="67" rx="13" fill="#E3F4EF" stroke="#22856F" stroke-width="1.7"/>
+<text x="762.0" y="219.5" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#17334C">Неоднозначный запрос</text>
+<text x="762.0" y="246.5" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#22856F">LLM → прежний граф агентов</text>
+<polyline points="288,265 288,285 142,285 142,305" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="142.00,305.00 137.03,296.32 146.97,296.32" fill="#617E95"/>
+<rect x="25" y="305" width="235" height="66" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="142.5" y="326.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#17334C">PlannerAgent</text>
+<text x="142.5" y="353.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Окна (если нужны)</text>
+<polyline points="260,338 274,338" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="274.00,338.00 265.32,342.97 265.32,333.03" fill="#617E95"/>
+<rect x="274" y="305" width="255" height="66" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="401.5" y="326.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#17334C">ConflictAgent</text>
+<text x="401.5" y="353.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Проверка всего плана</text>
+<polyline points="400,371 400,393" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="400.00,393.00 395.03,384.32 404.97,384.32" fill="#617E95"/>
+<rect x="274" y="393" width="255" height="66" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="401.5" y="414.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#17334C">TaskAgent</text>
+<text x="401.5" y="441.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Атомарная запись</text>
+<polyline points="529,426 571,426" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="571.00,426.00 562.32,430.97 562.32,421.03" fill="#617E95"/>
+<rect x="571" y="393" width="362" height="66" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="752.0" y="414.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#17334C">ExplanationAgent</text>
+<text x="752.0" y="441.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Ответ из фактических изменений</text>
+<polyline points="274,426 245,426" fill="none" stroke="#617E95" stroke-width="2.1" stroke-linejoin="round"/>
+<polygon points="245.00,426.00 253.68,421.03 253.68,430.97" fill="#617E95"/>
+<rect x="25" y="393" width="220" height="66" rx="13" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="135.0" y="414.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="22" font-weight="700" fill="#17334C">JSON БД</text>
+<text x="135.0" y="441.0" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">Проверка снимка</text>
+<text x="763" y="302" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#5A7183">Прежний маршрут</text>
+<text x="763" y="328" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">для запроса без</text>
+<text x="763" y="353" text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#5A7183">явного плана</text>
+<rect x="30" y="492" width="24" height="24" rx="5" fill="#E3F4EF" stroke="#22856F" stroke-width="1.7"/>
+<text x="64" y="504" text-anchor="start" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#17334C">LLM</text>
+<rect x="156" y="492" width="24" height="24" rx="5" fill="#FFFFFF" stroke="#8CA2B8" stroke-width="1.7"/>
+<text x="190" y="504" text-anchor="start" dominant-baseline="central" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#17334C">Python / правила</text>
+</svg>
