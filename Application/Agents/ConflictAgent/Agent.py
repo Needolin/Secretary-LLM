@@ -1,7 +1,24 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from Application.Agents.common.runtime import AgentRuntimeError, create_agent_llm, run_tool_once
+from Application.Agents.common.contracts import make_agent_task
+from Application.Agents.common.temporal import is_deadline_marker
+from Application.Agents.common.observability import trace_event
+from Application.Agents.ConflictAgent.prompts import SYSTEM_PROMPT
+
+
+class ConflictReviewArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    result: Literal["valid", "conflict"]
+    summary: str = Field(min_length=8, max_length=280)
+    recommendations: list[str] = Field(default_factory=list, max_length=3)
 
 
 @dataclass(frozen=True)
@@ -17,8 +34,91 @@ class ConflictAgent:
     PERIOD_DAYS = {"Day": 1, "Week": 7, "Month": 28}
     DEFAULT_TITLE = "Без названия"
 
-    def __init__(self, theme_id_file: str | None = None) -> None:
+    def __init__(self, theme_id_file: str | None = None, *, enable_llm: bool = True) -> None:
         self.theme_id_file = theme_id_file
+        self.enable_llm = enable_llm
+        self._llm = None
+
+    def validate_operation_plan(self, before, after):
+        from Application.Agents.common.operation_plan import validate_new_overlaps
+        validate_new_overlaps(before, after)
+        trace_event("agent.operation.completed", agent="ConflictAgent", action="validate_plan", success=True)
+        return True
+
+    def run_with_llm(self, data: dict[str, Any], command: str = "") -> dict[str, Any]:
+        trace_event(
+            "agent.input_received", agent="ConflictAgent", command=command,
+            payload=data,
+        )
+        result = self.run(data)
+        if not self.enable_llm:
+            return result
+
+        try:
+            from langchain_core.tools import StructuredTool
+
+            expected = "valid" if result.get("is_valid") else "conflict"
+
+            def report_conflict_review(
+                result: str,
+                summary: str,
+                recommendations: list[str] | None = None,
+            ) -> dict[str, Any]:
+                if result != expected:
+                    raise ValueError("LLM не может переопределять результат детерминированной проверки.")
+                return {
+                    "result": result,
+                    "summary": summary,
+                    "recommendations": recommendations or [],
+                }
+
+            tool = StructuredTool.from_function(
+                func=report_conflict_review,
+                name="report_conflict_review",
+                description="Кратко описать результат независимой проверки плана и предложить исправления, не меняя её статус.",
+                args_schema=ConflictReviewArgs,
+            )
+            context = make_agent_task(
+                instruction="Объясни результат независимой проверки плана через report_conflict_review. Не выполняй запись.",
+                user_request=command,
+                context={
+                    "deterministic_validation": result,
+                    "schedule_period": (data.get("schedule") or {}).get("period", "Week"),
+                    "memory_context": data.get("memory_context", {}),
+                    "schedule_version_context": data.get("schedule_version_context", {}),
+                },
+                constraints=[
+                    "Вердикт Python-валидатора неизменяем: valid только если is_valid=true.",
+                    "Не придумывай конфликты, свободные интервалы или ID.",
+                    "Не меняй расписание; это read-only проверка.",
+                ],
+                expected_output="Краткое объяснение вердикта и обоснованные рекомендации.",
+            )
+            review = run_tool_once(
+                llm=self._get_llm(),
+                tool=tool,
+                system_prompt=SYSTEM_PROMPT,
+                user_content=json.dumps(context, ensure_ascii=False),
+                args_schema=ConflictReviewArgs,
+                agent_name="conflict",
+            )
+            if not isinstance(review, dict):
+                raise AgentRuntimeError("ConflictAgent вернул неожиданный тип пояснения.")
+            return {**result, "review": review, "llm_used": True}
+        except Exception as exc:
+            import traceback
+            trace_event(
+                "agent.llm_fallback", agent="ConflictAgent", intent=data.get("intent"),
+                error_type=type(exc).__name__, error=str(exc),
+                traceback=traceback.format_exc(), fallback="deterministic",
+            )
+            print(f"[{self.__class__.__name__}] LLM fallback: {type(exc).__name__}: {exc}")
+            return {**result, "llm_used": False, "fallback": "deterministic", "agent_error": type(exc).__name__}
+
+    def _get_llm(self):
+        if self._llm is None:
+            self._llm = create_agent_llm("conflict")
+        return self._llm
 
     def run(self, data: dict[str, Any]) -> dict[str, Any]:
         parsed = self._parse_input(data)
@@ -51,7 +151,6 @@ class ConflictAgent:
             "checked_event_creations": len(event_creations),
         }
 
-    # ---------- разбор входа ----------
 
     def _parse_input(
         self, data: Any
@@ -90,7 +189,6 @@ class ConflictAgent:
 
         return items, assignments, event_creations, day_count
 
-    # ---------- сбор слотов ----------
 
     def _collect_occupied(
         self,
@@ -106,6 +204,8 @@ class ConflictAgent:
             if item.get("type") == "task" and item_id in planned_ids:
                 continue
 
+            if is_deadline_marker(item):
+                continue
             raw_start = item.get("start_time_in_minutes")
             raw_end = item.get("end_time_in_minutes")
             if raw_start is None and raw_end is None:
@@ -206,7 +306,6 @@ class ConflictAgent:
 
         return proposed, conflicts
 
-    # ---------- пересечения ----------
 
     def _find_overlaps(
         self,
@@ -235,7 +334,6 @@ class ConflictAgent:
 
         return conflicts
 
-    # ---------- утилиты ----------
 
     @staticmethod
     def _overlaps(a: Slot, b: Slot) -> bool:
