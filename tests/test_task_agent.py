@@ -64,10 +64,39 @@ class TaskAgentTests(unittest.TestCase):
         self.assertEqual(event["item"]["type"], "event")
         self.assertEqual(generic["item"]["title"], "Лекция")
 
+    def test_update_events_changes_only_selected_event_colors_atomically(self) -> None:
+        second = database.add_event(self.schedule_id, {
+            "title": "Учёба", "start_time_in_minutes": 720, "end_time_in_minutes": 780,
+        })
+        result = self.agent.run({
+            "action": "update_events", "schedule_id": self.schedule_id,
+            "event_ids": [self.event["id"], second["id"]], "color": "#FB923C",
+        })
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["updated_count"], 2)
+        items = database.get_schedule_items(self.schedule_id, "all")
+        events = [item for item in items if item.get("type") == "event"]
+        task = next(item for item in items if item.get("type") == "task")
+        self.assertTrue(all(item["color"] == "#FB923C" for item in events))
+        self.assertNotEqual(task["color"], "#FB923C")
+
+    def test_update_events_rejects_task_ids_without_partial_changes(self) -> None:
+        second = database.add_event(self.schedule_id, {
+            "title": "Учёба", "start_time_in_minutes": 720, "end_time_in_minutes": 780,
+        })
+        result = self.agent.run({
+            "action": "update_events", "schedule_id": self.schedule_id,
+            "event_ids": [second["id"], self.task["id"]], "color": "#FB923C",
+        })
+        self.assertFalse(result["success"])
+        stored = {item["id"]: item for item in database.get_events(self.schedule_id)}
+        self.assertNotEqual(stored[self.event["id"]]["color"], "#FB923C")
+        self.assertNotEqual(stored[second["id"]]["color"], "#FB923C")
+
     def test_unknown_action_returns_clear_error(self) -> None:
         result = self.agent.run({"action": "unknown", "schedule_id": self.schedule_id})
         self.assertFalse(result["success"])
-        self.assertIn("get, create, update или delete", result["message"])
+        self.assertIn("create_events, update или delete", result["message"])
 
     def test_get_can_return_only_tasks(self) -> None:
         result = self.agent.run({
@@ -104,6 +133,70 @@ class TaskAgentTests(unittest.TestCase):
         })
         self.assertFalse(invalid["success"])
 
+    def test_recurring_events_are_replaced_without_duplicates(self) -> None:
+        old_events = [
+            {"title": "Тренировка", "description": "Повторяется каждую неделю", "day_index": day,
+             "start_time_in_minutes": day * 1440 + 720, "end_time_in_minutes": day * 1440 + 810}
+            for day in (0, 2, 4)
+        ]
+        database.add_events(self.schedule_id, old_events)
+        lecture = database.add_event(self.schedule_id, {
+            "title": "Лекция", "description": "Не менять", "day_index": 1,
+            "start_time_in_minutes": 1440 + 600, "end_time_in_minutes": 1440 + 660,
+        })
+        approved = [
+            {"title": "Тренировка", "description": "Повторяется каждую неделю", "day_index": day,
+             "start_time_in_minutes": day * 1440 + 720, "end_time_in_minutes": day * 1440 + 810}
+            for day in (0, 2, 6)
+        ]
+        payload = {
+            "action": "replace_recurring_events",
+            "schedule_id": self.schedule_id,
+            "replace_title": "Тренировка",
+            "events": approved,
+        }
+        first = self.agent.run(payload)
+        self.assertTrue(first["success"], first)
+        self.assertEqual(first["replaced_count"], 3)
+        second = self.agent.run(payload)
+        self.assertTrue(second["success"], second)
+        items = database.get_schedule_items(self.schedule_id, "event")
+        workouts = [item for item in items if item["title"] == "Тренировка"]
+        self.assertEqual(sorted(item["day_index"] for item in workouts), [0, 2, 6])
+        self.assertEqual(len(workouts), 3)
+        self.assertTrue(any(item["id"] == lecture["id"] for item in items))
+
+    def test_workout_replacement_cleans_up_legacy_generic_recurring_series(self) -> None:
+        legacy = [
+            {"title": "Событие", "description": "Повторяется каждую неделю", "day_index": day,
+             "start_time_in_minutes": day * 1440 + 720, "end_time_in_minutes": day * 1440 + 780}
+            for day in (0, 2, 4)
+        ]
+        database.add_events(self.schedule_id, legacy)
+        one_time = database.add_event(self.schedule_id, {
+            "title": "Событие", "description": "Оставить как есть", "day_index": 5,
+            "start_time_in_minutes": 5 * 1440 + 600, "end_time_in_minutes": 5 * 1440 + 660,
+        })
+        approved = [
+            {"title": "Тренировка", "description": "Повторяется каждую неделю", "day_index": day,
+             "start_time_in_minutes": day * 1440 + 720, "end_time_in_minutes": day * 1440 + 810}
+            for day in (0, 2, 6)
+        ]
+        result = self.agent.run({
+            "action": "replace_recurring_events",
+            "schedule_id": self.schedule_id,
+            "replace_title": "Тренировка",
+            "replace_titles": ["Событие"],
+            "events": approved,
+        })
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["replaced_count"], 3)
+        events = database.get_schedule_items(self.schedule_id, "event")
+        workouts = [item for item in events if item["title"] == "Тренировка"]
+        self.assertEqual([item["day_index"] for item in workouts], [0, 2, 6])
+        self.assertTrue(any(item["id"] == one_time["id"] for item in events))
+        self.assertEqual(len([item for item in events if item["title"] == "Событие"]), 1)
+
     def test_task_update_and_delete_do_not_touch_events(self) -> None:
         updated = self.agent.run({
             "action": "update", "schedule_id": self.schedule_id,
@@ -120,6 +213,18 @@ class TaskAgentTests(unittest.TestCase):
         self.assertEqual(len(remaining), 1)
         self.assertEqual(remaining[0]["type"], "event")
 
+    def test_delete_all_events_preserves_deadlines(self) -> None:
+        event = database.add_event(self.schedule_id, {
+            "title": "Лекция", "day_index": 1,
+            "start_time_in_minutes": 600, "end_time_in_minutes": 660,
+        })
+        result = self.agent.run({"action": "delete_all_events", "schedule_id": self.schedule_id})
+        self.assertTrue(result["success"], result)
+        self.assertEqual(result["deleted_count"], 2)
+        remaining = database.get_schedule_items(self.schedule_id, "all")
+        self.assertEqual([item["type"] for item in remaining], ["task"])
+        self.assertNotIn(event["id"], [item["id"] for item in remaining])
+
     def test_invalid_inputs_return_clear_errors(self) -> None:
         self.assertFalse(self.agent.run(None)["success"])
         self.assertFalse(self.agent.run({"action": "get", "item_id": 1})["success"])
@@ -127,7 +232,7 @@ class TaskAgentTests(unittest.TestCase):
         self.assertFalse(self.agent.run({"action": "delete", "schedule_id": self.schedule_id, "task_id": 987})["success"])
 
     def test_orchestrator_routes_structured_task_agent_request(self) -> None:
-        orchestrator = OrchestratorAgent()
+        orchestrator = OrchestratorAgent(enable_agent_llms=False)
         result = orchestrator.run({
             "action": "get", "schedule_id": self.schedule_id, "item_type": "all",
         })

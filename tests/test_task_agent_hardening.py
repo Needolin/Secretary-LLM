@@ -42,6 +42,29 @@ class TaskAgentHardeningTests(unittest.TestCase):
         self.file_patch.stop()
         self.temp_dir.cleanup()
 
+    def test_estimated_duration_create_update_and_validation(self) -> None:
+        created = self.agent.run({
+            "action": "create", "schedule_id": self.schedule_id,
+            "title": "Подготовка", "estimated_duration_minutes": 90,
+        })
+        self.assertTrue(created["success"], created)
+        task_id = created["task"]["id"]
+        self.assertEqual(created["task"]["estimated_duration_minutes"], 90)
+
+        updated = self.agent.run({
+            "action": "update", "schedule_id": self.schedule_id,
+            "task_id": task_id, "estimated_duration_minutes": 120,
+        })
+        self.assertTrue(updated["success"], updated)
+        self.assertEqual(updated["task"]["estimated_duration_minutes"], 120)
+
+        invalid = self.agent.run({
+            "action": "update", "schedule_id": self.schedule_id,
+            "task_id": task_id, "estimated_duration_minutes": 1441,
+        })
+        self.assertFalse(invalid["success"])
+        self.assertEqual(database.get_task(self.schedule_id, task_id)["estimated_duration_minutes"], 120)
+
     def test_accepts_normalized_action_name(self) -> None:
         result = self.agent.run({"action": " GET ", "schedule_id": self.schedule_id})
         self.assertTrue(result["success"], result)

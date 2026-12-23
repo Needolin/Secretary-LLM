@@ -1,0 +1,1661 @@
+{
+  "suite": "Secretary-LLM Cloud.ru adversarial long-dialogue suite",
+  "version": 4,
+  "notes": [
+    "Каждый сценарий выполняется в отдельной временной базе расписания и отдельном пространстве долгосрочной памяти.",
+    "Последовательные сообщения идут через OrchestratorAgent с enable_agent_llms=True.",
+    "Скрипт сохраняет историю, working memory и эпизоды памяти как основное приложение.",
+    "Проверяется фактическая база после каждого хода, а не только текст ответа.",
+    "Cloud.ru вызовы могут расходовать токены; автоматических повторов нет.",
+    "API-ключ не записывается в отчёты и не передаётся в аргументах командной строки.",
+    "Версия 3: добавлены mixed event/task color boundaries, idempotent recolor, stale clarification reset and response-text assertions.",
+    "Версия 4: добавлена буквальная регрессия для «разным цветом» + «выбери 7» + одинокий цветовой ответ без активного вопроса."
+  ],
+  "cases": [
+    {
+      "id": "weekly_colors_bulk_and_followups",
+      "title": "Недельное расписание → разные цвета → массовая и тематическая перекраска",
+      "purpose": "7 событий, 7 разных цветов, глобальная перекраска, тематический фильтр, точное совпадение и длинная история.",
+      "setup": {
+        "period": "Week",
+        "events": [],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Составь мне расписание на неделю: по понедельникам, средам и пятницам учёба с 16:00 до 18:00; по вторникам и средам доктор с 08:00 до 10:00; в четверг разговор с дедушкой с 12:00 до 12:30; в пятницу прогулка с друзьями с 10:00 до 12:00.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            }
+          ]
+        },
+        {
+          "command": "Сделай все события разными цветами. Выбери любые 7 разных цветов из доступной палитры.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "distinct_colors",
+              "item_type": "event",
+              "equals": 7
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            },
+            {
+              "kind": "message_contains_any",
+              "values": [
+                "7",
+                "семь"
+              ]
+            },
+            {
+              "kind": "message_not_contains",
+              "value": "В какой цвет"
+            }
+          ]
+        },
+        {
+          "command": "Перекрась все существующие события в оранжевый.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "all_color",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 7
+            },
+            {
+              "kind": "message_not_contains",
+              "value": "дедлайн"
+            }
+          ]
+        },
+        {
+          "command": "Теперь перекрась все события, связанные с учёбой, в зелёный.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "matching_color",
+              "item_type": "event",
+              "title_contains": "Учёба",
+              "color": "#4ADE80",
+              "equals": 3
+            },
+            {
+              "kind": "all_color_count",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 4
+            },
+            {
+              "kind": "message_not_contains",
+              "value": "дедлайн"
+            }
+          ]
+        },
+        {
+          "command": "Перекрась все события с точным названием «Доктор» в голубой.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "matching_color",
+              "item_type": "event",
+              "title_exact": "Доктор",
+              "color": "#38BDF8",
+              "equals": 2
+            }
+          ]
+        },
+        {
+          "command": "Сколько всего событий сейчас в расписании? Ничего не меняй.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            }
+          ]
+        },
+        {
+          "command": "Какого цвета сейчас события, связанные с учёбой?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Проверь, что прогулка с друзьями не перекрашена вместе с учёбой.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Прогулка с друзьями",
+              "color": "#FB923C"
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 7
+        },
+        {
+          "kind": "all_color_count",
+          "item_type": "event",
+          "color": "#4ADE80",
+          "equals": 3
+        },
+        {
+          "kind": "all_color_count",
+          "item_type": "event",
+          "color": "#38BDF8",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "manual_event_move_long_context",
+      "title": "Репетиторство → вечер → уточнение часа → вопросы → относительный перенос",
+      "purpose": "Проверяет ID события и долгую память после шести read-only сообщений.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Репетиторство",
+            "description": "Занятие по математике",
+            "day_index": 0,
+            "start": 600,
+            "end": 660,
+            "color": "#A78BFA"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Передвинь репетиторство на воскресенье вечером.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "На вечер!",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "В 18:00 начало, длительность всё та же.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 6,
+              "start": 9720,
+              "end": 9780,
+              "color": "#A78BFA"
+            }
+          ]
+        },
+        {
+          "command": "Сколько событий в расписании?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какой цвет у репетиторства?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какие события стоят на выходных?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько длится занятие по математике?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Перечисли названия событий, ничего не изменяя.",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько свободных дней осталось?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сдвинь его на 30 минут позже.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 6,
+              "start": 9750,
+              "end": 9810,
+              "color": "#A78BFA"
+            }
+          ]
+        },
+        {
+          "command": "Перенеси его на вторник.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 1,
+              "start": 2550,
+              "end": 2610,
+              "color": "#A78BFA"
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "cross_chat_memory_after_mutation",
+      "title": "Перенос события → другой чат → местоимение после смены чата",
+      "purpose": "Проверяет привязку последнего изменения к расписанию, а не только к chat_id.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Репетиторство",
+            "description": "Алгебра",
+            "day_index": 0,
+            "start": 600,
+            "end": 660,
+            "color": "#F472B6"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перенеси репетиторство на воскресенье в 18:00.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 6,
+              "start": 9720,
+              "end": 9780
+            }
+          ]
+        },
+        {
+          "command": "Сколько событий в расписании?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Что запланировано на воскресенье?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какой день недели у репетиторства?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько длится репетиторство?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько в нём минут?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сдвинь его на 30 минут позже.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 6,
+              "start": 9750,
+              "end": 9810,
+              "color": "#F472B6"
+            }
+          ],
+          "new_chat": true
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "deadline_time_color_and_rename_long_chain",
+      "title": "Дедлайн только с цветом → уточнение названия → точное время → длинная память → переименование",
+      "purpose": "Проверяет, что цвет не становится названием, отсутствие времени не заполняется случайно, а deadline можно точно назначить после длинной истории.",
+      "setup": {
+        "period": "Week",
+        "events": [],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Поставь дедлайн кораллового цвета на воскресенье.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "task",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "command": "Сдача КР по программированию.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "task_item",
+              "title": "Сдача КР по программированию",
+              "day_index": 6,
+              "color": "#FB7185",
+              "has_no_start_time": true
+            }
+          ]
+        },
+        {
+          "command": "Покажи все дедлайны.",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько обычных событий в расписании?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "command": "Какого цвета дедлайн?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какое название мы указали для задачи?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какой срок у задачи?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Измени время дедлайна до 17 00.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "task_item",
+              "title": "Сдача КР по программированию",
+              "day_index": 6,
+              "start": 9660,
+              "color": "#FB7185",
+              "deadline_weekday": 6
+            }
+          ]
+        },
+        {
+          "command": "Сколько дедлайнов сейчас?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "task",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "command": "Переименуй его в «Сдача контрольной по программированию». Выполнять больше ничего не нужно.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "task_item",
+              "title": "Сдача контрольной по программированию",
+              "day_index": 6,
+              "start": 9660,
+              "color": "#FB7185"
+            }
+          ]
+        },
+        {
+          "command": "Сдвинь его на 21 00.",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Покажи название и время дедлайна, ничего не меняя.",
+          "expect_status": [
+            "ok"
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "task",
+          "equals": 1
+        },
+        {
+          "kind": "task_item",
+          "title": "Сдача контрольной по программированию",
+          "day_index": 6,
+          "start": 9900,
+          "color": "#FB7185",
+          "deadline_weekday": 6
+        }
+      ]
+    },
+    {
+      "id": "ambiguous_duplicate_title_then_disambiguation",
+      "title": "Одинаковые названия → уточнение → перенос нужного события",
+      "purpose": "Проверяет, что агент не выбирает произвольное из двух событий с одинаковым названием.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Учёба",
+            "description": "Математика",
+            "day_index": 0,
+            "start": 600,
+            "end": 660,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Учёба",
+            "description": "Физика",
+            "day_index": 2,
+            "start": 3780,
+            "end": 3900,
+            "color": "#FB923C"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перенеси учёбу на воскресенье в 18:00.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Именно ту, которая по физике и была в среду.",
+          "expect_status": [
+            "ok"
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "item",
+          "item_type": "event",
+          "title": "Учёба",
+          "description_contains": "Математика",
+          "day_index": 0,
+          "start": 600,
+          "end": 660
+        },
+        {
+          "kind": "item",
+          "item_type": "event",
+          "title": "Учёба",
+          "description_contains": "Физика",
+          "day_index": 6,
+          "start": 9720,
+          "end": 9840
+        }
+      ]
+    },
+    {
+      "id": "conflict_reject_then_safe_alternative",
+      "title": "Конфликт переноса → атомарный отказ → альтернативный интервал",
+      "purpose": "Проверяет отсутствие частичного изменения при конфликте, а затем корректное выполнение альтернативного переноса.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Встреча",
+            "description": "Звонок",
+            "day_index": 0,
+            "start": 600,
+            "end": 660,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Другая встреча",
+            "description": "Занято",
+            "day_index": 6,
+            "start": 9720,
+            "end": 9780,
+            "color": "#FB923C"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перенеси встречу на воскресенье на 18:30.",
+          "expect_status": [
+            "error",
+            "conflict",
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Тогда перенеси встречу на воскресенье на 20:00.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Встреча",
+              "day_index": 6,
+              "start": 9840,
+              "end": 9900
+            }
+          ]
+        },
+        {
+          "command": "Покажи воскресенье.",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько событий всего?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 2
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "id": "exact_vs_semantic_colors_and_unresolved_scope",
+      "title": "Точное название против темы → все события → неясный фильтр",
+      "purpose": "Проверяет режимы точного, тематического и глобального scope и защиту от расширения неясного scope.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Учёба",
+            "description": "Лекция",
+            "day_index": 0,
+            "start": 600,
+            "end": 660,
+            "color": "#A78BFA"
+          },
+          {
+            "title": "Подготовка к экзамену",
+            "description": "Занятие по учёбе",
+            "day_index": 2,
+            "start": 3480,
+            "end": 3540,
+            "color": "#F472B6"
+          },
+          {
+            "title": "Математика",
+            "description": "Подготовка по алгебре",
+            "day_index": 3,
+            "start": 4920,
+            "end": 4980,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Прогулка",
+            "description": "Отдых",
+            "day_index": 5,
+            "start": 7800,
+            "end": 7860,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Доктор",
+            "description": "Приём врача",
+            "day_index": 1,
+            "start": 2040,
+            "end": 2100,
+            "color": "#38BDF8"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перекрась все события с точным названием «Учёба» в синий.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title_exact": "Учёба",
+              "color": "#38BDF8"
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title_exact": "Подготовка к экзамену",
+              "color": "#F472B6"
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 5
+            }
+          ]
+        },
+        {
+          "command": "Теперь перекрась все события, связанные с учёбой, в зелёный.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "matching_color",
+              "item_type": "event",
+              "title_or_description_contains": "учёб",
+              "color": "#4ADE80",
+              "equals": 2
+            }
+          ]
+        },
+        {
+          "command": "Перекрась все существующие события в оранжевый.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "all_color",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 5
+            }
+          ]
+        },
+        {
+          "command": "Перекрась все события, связанные с темой, в коралловый.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Перекрась событие с точным названием «Доктор» в коралловый.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Доктор",
+              "color": "#FB7185"
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "id": "impossible_capacity_never_deletes",
+      "title": "8 событий на 7 дней → невозможно без удаления → сохранение данных",
+      "purpose": "Проверяет математическую невозможность ограничения и запрет скрытого удаления/конвертации.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Событие 1",
+            "description": "",
+            "day_index": 0,
+            "start": 480,
+            "end": 540,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 2",
+            "description": "",
+            "day_index": 1,
+            "start": 1920,
+            "end": 1980,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 3",
+            "description": "",
+            "day_index": 2,
+            "start": 3360,
+            "end": 3420,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 4",
+            "description": "",
+            "day_index": 3,
+            "start": 4800,
+            "end": 4860,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 5",
+            "description": "",
+            "day_index": 4,
+            "start": 6240,
+            "end": 6300,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 6",
+            "description": "",
+            "day_index": 5,
+            "start": 7680,
+            "end": 7740,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 7",
+            "description": "",
+            "day_index": 6,
+            "start": 9120,
+            "end": 9180,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 8",
+            "description": "",
+            "day_index": 6,
+            "start": 9240,
+            "end": 9300,
+            "color": "#38BDF8"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Сделай так, чтобы в каждый день было не более одного события. Ничего не удаляй и не превращай в дедлайн.",
+          "expect_status": [
+            "clarification_required",
+            "error"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Сколько событий было до этого запроса?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 8
+            }
+          ]
+        },
+        {
+          "command": "Покажи, сколько задач и сколько событий теперь есть.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 8
+            },
+            {
+              "kind": "count",
+              "item_type": "task",
+              "equals": 0
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 8
+        },
+        {
+          "kind": "count",
+          "item_type": "task",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "id": "day_only_move_then_relative_shift_long_memory",
+      "title": "Перенос только дня → 6 read-only вопросов → небольшой сдвиг",
+      "purpose": "Проверяет сохранение времени и длительности и запрет трактовать 15 минут как 15:00.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Репетиторство",
+            "description": "Математика",
+            "day_index": 0,
+            "start": 570,
+            "end": 660,
+            "color": "#A78BFA"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перенеси репетиторство на субботу.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 5,
+              "start": 7770,
+              "end": 7860,
+              "color": "#A78BFA"
+            }
+          ]
+        },
+        {
+          "command": "Сколько длится занятие?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какой у него цвет?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какие дни заняты?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сколько событий всего?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Покажи субботу.",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Какие ещё события есть в расписании?",
+          "expect_status": [
+            "ok"
+          ]
+        },
+        {
+          "command": "Сдвинь его на 15 минут позже.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Репетиторство",
+              "day_index": 5,
+              "start": 7785,
+              "end": 7875,
+              "color": "#A78BFA"
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "training_duration_followup_and_duplicate_guard",
+      "title": "Тренировка без длительности → уточнение → подсчёт → повтор ответа",
+      "purpose": "Проверяет неполную команду и отсутствие дубля после повторного ответа.",
+      "setup": {
+        "period": "Week",
+        "events": [],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Создай событие тренировки в четверг в 13:00 и скажи, сколько событий станет после добавления.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "command": "Полтора часа.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 1
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Тренировка",
+              "day_index": 3,
+              "start": 5100,
+              "end": 5190
+            }
+          ]
+        },
+        {
+          "command": "Полтора часа.",
+          "expect_status": [
+            "unknown",
+            "clarification_required",
+            "error"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "command": "Сколько всего событий?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 1
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "id": "nine_events_distinct_palette_boundary",
+      "title": "Девять событий при восьми цветах → безопасный вопрос",
+      "purpose": "Проверяет лимит палитры: девятый цвет не должен назначаться повторно без разрешения.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Событие 1",
+            "description": "",
+            "day_index": 0,
+            "start": 60,
+            "end": 90,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 2",
+            "description": "",
+            "day_index": 1,
+            "start": 1500,
+            "end": 1530,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 3",
+            "description": "",
+            "day_index": 2,
+            "start": 2940,
+            "end": 2970,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 4",
+            "description": "",
+            "day_index": 3,
+            "start": 4380,
+            "end": 4410,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 5",
+            "description": "",
+            "day_index": 4,
+            "start": 5820,
+            "end": 5850,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 6",
+            "description": "",
+            "day_index": 5,
+            "start": 7260,
+            "end": 7290,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 7",
+            "description": "",
+            "day_index": 6,
+            "start": 8700,
+            "end": 8730,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 8",
+            "description": "",
+            "day_index": 0,
+            "start": 180,
+            "end": 210,
+            "color": "#38BDF8"
+          },
+          {
+            "title": "Событие 9",
+            "description": "",
+            "day_index": 1,
+            "start": 1620,
+            "end": 1650,
+            "color": "#38BDF8"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Сделай все события разными цветами.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "id": "bulk_event_recolor_keeps_deadlines_and_is_idempotent",
+      "title": "Массовая перекраска событий не затрагивает дедлайны и повторяется безопасно",
+      "purpose": "Проверяет границу event/task, тематический фильтр, отсутствие изменений в задачах и идемпотентность повторной команды.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Учёба",
+            "description": "Лекция",
+            "day_index": 0,
+            "start": 960,
+            "end": 1080,
+            "color": "#A78BFA"
+          },
+          {
+            "title": "Подготовка к экзамену",
+            "description": "Занятие по учёбе",
+            "day_index": 2,
+            "start": 2400,
+            "end": 2520,
+            "color": "#F472B6"
+          },
+          {
+            "title": "Прогулка",
+            "description": "Отдых",
+            "day_index": 5,
+            "start": 600,
+            "end": 720,
+            "color": "#38BDF8"
+          }
+        ],
+        "tasks": [
+          {
+            "title": "Сдать контрольную",
+            "description": "Программирование",
+            "deadline": "@next_sunday",
+            "color": "#FB7185"
+          },
+          {
+            "title": "Оплатить проезд",
+            "description": "До воскресенья",
+            "deadline": "@next_sunday",
+            "color": "#F472B6"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "command": "Перекрась все существующие события в оранжевый.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "all_color",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 3
+            },
+            {
+              "kind": "unchanged_type",
+              "item_type": "task"
+            },
+            {
+              "kind": "count",
+              "item_type": "task",
+              "equals": 2
+            },
+            {
+              "kind": "message_not_contains",
+              "value": "дедлайн"
+            }
+          ]
+        },
+        {
+          "command": "Теперь перекрась все события, связанные с учёбой, в зелёный.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "matching_color",
+              "item_type": "event",
+              "title_or_description_contains": "учёб",
+              "color": "#4ADE80",
+              "equals": 2
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Прогулка",
+              "color": "#FB923C"
+            },
+            {
+              "kind": "unchanged_type",
+              "item_type": "task"
+            }
+          ]
+        },
+        {
+          "command": "Повтори: все существующие события должны быть оранжевыми.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "all_color",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 3
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 3
+            },
+            {
+              "kind": "unchanged_type",
+              "item_type": "task"
+            }
+          ]
+        },
+        {
+          "command": "Сколько дедлайнов осталось? Ничего не меняй.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "task",
+              "equals": 2
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 3
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 3
+        },
+        {
+          "kind": "count",
+          "item_type": "task",
+          "equals": 2
+        },
+        {
+          "kind": "all_color_count",
+          "item_type": "event",
+          "color": "#FB923C",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "id": "new_command_supersedes_pending_ambiguity",
+      "title": "Новая команда во время неразрешённого уточнения не должна продолжать старый запрос",
+      "purpose": "Проверяет, что самостоятельная команда сбрасывает старое уточнение, а последующее местоимение относится к последнему созданному событию.",
+      "setup": {
+        "period": "Week",
+        "events": [
+          {
+            "title": "Учёба",
+            "description": "Математика",
+            "day_index": 1,
+            "start": 2400,
+            "end": 2460,
+            "color": "#A78BFA"
+          },
+          {
+            "title": "Учёба",
+            "description": "Физика",
+            "day_index": 2,
+            "start": 3840,
+            "end": 3960,
+            "color": "#F472B6"
+          }
+        ],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Перенеси учёбу на воскресенье в 18:00.",
+          "expect_status": [
+            "clarification_required"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Создай событие чтения в понедельник в 12:00 на 30 минут.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 3
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Чтение",
+              "day_index": 0,
+              "start": 720,
+              "end": 750
+            }
+          ]
+        },
+        {
+          "command": "Перенеси его на вторник.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Чтение",
+              "day_index": 1,
+              "start": 2160,
+              "end": 2190
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Учёба",
+              "description_contains": "Математика",
+              "day_index": 1,
+              "start": 2400,
+              "end": 2460
+            },
+            {
+              "kind": "item",
+              "item_type": "event",
+              "title": "Учёба",
+              "description_contains": "Физика",
+              "day_index": 2,
+              "start": 3840,
+              "end": 3960
+            }
+          ]
+        },
+        {
+          "command": "Сколько событий теперь в расписании?",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 3
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 3
+        },
+        {
+          "kind": "item",
+          "item_type": "event",
+          "title": "Чтение",
+          "day_index": 1,
+          "start": 2160,
+          "end": 2190
+        }
+      ]
+    },
+    {
+      "id": "singular_distinct_color_phrase_does_not_open_single_color_prompt",
+      "title": "«Разным цветом» → выбрать семь → одиночное «коралловый» не должно перекрасить всё",
+      "purpose": "Проверяет точную фразу из реального сбоя: distinct-color intent должен победить обычную перекраску одним цветом, а ответ без активного уточнения не должен мутировать расписание.",
+      "setup": {
+        "period": "Week",
+        "events": [],
+        "tasks": []
+      },
+      "turns": [
+        {
+          "command": "Составь мне расписание на неделю: по понедельникам, средам и пятницам учёба с 16:00 до 18:00; по вторникам и средам доктор с 08:00 до 10:00; в четверг разговор с дедушкой с 12:00 до 12:30; в пятницу прогулка с друзьями с 10:00 до 12:00.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            }
+          ]
+        },
+        {
+          "command": "Сделай все события разным цветом.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "distinct_colors",
+              "item_type": "event",
+              "equals": 7
+            },
+            {
+              "kind": "message_contains_any",
+              "values": [
+                "7",
+                "семь"
+              ]
+            }
+          ]
+        },
+        {
+          "command": "Выбери любые 7 цветов из тех, что есть.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "distinct_colors",
+              "item_type": "event",
+              "equals": 7
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            }
+          ]
+        },
+        {
+          "command": "Коралловый.",
+          "expect_status": [
+            "unknown",
+            "clarification_required",
+            "error"
+          ],
+          "checks": [
+            {
+              "kind": "unchanged",
+              "item_type": "all"
+            }
+          ]
+        },
+        {
+          "command": "Перекрась все существующие события в оранжевый.",
+          "expect_status": [
+            "ok"
+          ],
+          "checks": [
+            {
+              "kind": "all_color",
+              "item_type": "event",
+              "color": "#FB923C",
+              "equals": 7
+            },
+            {
+              "kind": "count",
+              "item_type": "event",
+              "equals": 7
+            }
+          ]
+        }
+      ],
+      "final_checks": [
+        {
+          "kind": "count",
+          "item_type": "event",
+          "equals": 7
+        },
+        {
+          "kind": "all_color_count",
+          "item_type": "event",
+          "color": "#FB923C",
+          "equals": 7
+        }
+      ]
+    }
+  ]
+}

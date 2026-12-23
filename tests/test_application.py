@@ -8,7 +8,13 @@ from unittest.mock import patch
 
 from Application.Database import database
 from Application.Agents.TaskAgent.Agent import TaskAgent
-from Application.Site import app as app_module
+
+try:
+    from Application.Site import app as app_module
+except ModuleNotFoundError as exc:
+    if exc.name != "flask":
+        raise
+    app_module = None
 
 
 class DatabaseAndTaskAgentTests(unittest.TestCase):
@@ -120,6 +126,23 @@ class DatabaseAndTaskAgentTests(unittest.TestCase):
                 "end_time_in_minutes": 1500,
             })
 
+    def test_restore_schedule_events_requires_unchanged_snapshot(self) -> None:
+        schedule_id = database.create_schedule("Undo", "Week")["id"]
+        created = database.add_event(schedule_id, {
+            "title": "AI event", "day_index": 0,
+            "start_time_in_minutes": 600, "end_time_in_minutes": 720,
+        })
+        after = database.get_schedule(schedule_id)["events"]
+        restored = database.restore_schedule_events(schedule_id, [], after)
+        self.assertEqual(restored["events"], [])
+
+        database.add_event(schedule_id, {
+            "title": "Manual event", "day_index": 1,
+            "start_time_in_minutes": 600, "end_time_in_minutes": 660,
+        })
+        with self.assertRaisesRegex(ValueError, "уже изменилось"):
+            database.restore_schedule_events(schedule_id, [], after)
+
     def test_legacy_task_gets_missing_fields(self) -> None:
         self.data_file.write_text(json.dumps([{
             "id": 1, "name": "Старое расписание", "period": "Week",
@@ -131,6 +154,7 @@ class DatabaseAndTaskAgentTests(unittest.TestCase):
         self.assertIn("deadline", tasks[0])
 
 
+@unittest.skipIf(app_module is None, "Flask is not installed in the current environment")
 class FlaskEndpointTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -237,13 +261,49 @@ class FlaskEndpointTests(unittest.TestCase):
         self.assertEqual(deleted.status_code, 302)
         self.assertEqual(database.load_schedules(), [])
 
-    def test_free_text_command_is_not_reported_as_success(self) -> None:
+    def test_not_implemented_orchestrator_result_is_not_reported_as_success(self) -> None:
+        """The legacy endpoint must map an explicit unsupported result to HTTP 501.
+
+        The old version called the real Orchestrator/Cloud.ru here with a valid
+        natural-language command. Once free-text execution was implemented,
+        that test became nondeterministic: a configured model correctly returned
+        success and made the endpoint answer HTTP 200. Stub only the Orchestrator
+        boundary so this test checks the HTTP contract, not model availability.
+        """
         schedule_id = database.create_schedule("Учёба")["id"]
-        response = self.client.post("/api/command", json={
-            "schedule_id": schedule_id, "command": "добавь домашнее задание",
-        })
+        orchestrator_result = {
+            "status": "not_implemented",
+            "success": False,
+            "message": "Эта команда пока не поддерживается.",
+        }
+        with patch.object(app_module.orchestrator, "run", return_value=orchestrator_result) as run:
+            response = self.client.post("/api/command", json={
+                "schedule_id": schedule_id, "command": "команда без поддерживаемого действия",
+            })
+
         self.assertEqual(response.status_code, 501)
         self.assertFalse(response.get_json()["ok"])
+        self.assertEqual(response.get_json()["message"], orchestrator_result["message"])
+        run.assert_called_once()
+        self.assertEqual(database.get_schedule(schedule_id)["events"], [])
+
+    def test_successful_free_text_command_is_reported_as_success(self) -> None:
+        """A successful free-text Orchestrator result must map to HTTP 200."""
+        schedule_id = database.create_schedule("Учёба")["id"]
+        orchestrator_result = {
+            "status": "ok",
+            "success": True,
+            "message": "Команда выполнена.",
+        }
+        with patch.object(app_module.orchestrator, "run", return_value=orchestrator_result) as run:
+            response = self.client.post("/api/command", json={
+                "schedule_id": schedule_id, "command": "добавь домашнее задание",
+            })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["ok"])
+        self.assertEqual(response.get_json()["message"], orchestrator_result["message"])
+        run.assert_called_once()
 
 
 if __name__ == "__main__":

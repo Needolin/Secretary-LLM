@@ -1,0 +1,1254 @@
+{
+  "suite": "Secretary-LLM weekly schedule stress tests",
+  "started_at": "2026-12-23T02:50:32+03:00",
+  "project_root": "C:\\Users\\Hollow\\Desktop\\Secretary-LLM",
+  "scenario_catalog": [
+    {
+      "id": "manual_repetitorstvo_evening_move",
+      "title": "Ручное событие → расплывчатый вечер → точное время",
+      "purpose": "Проверяет сохранение ID события, уточнение времени суток и продолжение диалога без повторной классификации в task."
+    },
+    {
+      "id": "day_only_move_preserves_clock",
+      "title": "Перенос только на другой день",
+      "purpose": "Проверяет, что без нового времени сохраняются исходное время начала и длительность."
+    },
+    {
+      "id": "conflicting_move_is_atomic",
+      "title": "Перенос с конфликтом",
+      "purpose": "Проверяет, что конфликт не приводит к частичной записи или изменению исходного события."
+    },
+    {
+      "id": "duplicate_title_asks_for_choice",
+      "title": "Два события с одинаковым названием",
+      "purpose": "Проверяет, что агент не выбирает произвольное совпадение."
+    },
+    {
+      "id": "pending_move_cannot_become_task_update",
+      "title": "Продолжение переноса не должно стать обновлением дедлайна",
+      "purpose": "Проверяет приоритет незавершённого переноса события над обработчиком task update."
+    },
+    {
+      "id": "create_training_with_duration_followup",
+      "title": "Создание события → уточнение длительности → подсчёт",
+      "purpose": "Проверяет, что событие не создаётся до ответа на вопрос о длительности, а ExplanationAgent считает записи до и после."
+    },
+    {
+      "id": "recolor_related_events_only",
+      "title": "Перекраска по смысловой теме",
+      "purpose": "Проверяет тематический охват названий и описаний без перекраски посторонних событий."
+    },
+    {
+      "id": "deadline_color_then_title_followup",
+      "title": "Дедлайн с цветом → уточнение названия",
+      "purpose": "Проверяет, что цвет не становится названием или приоритетом, а отсутствие времени не приводит к выдуманному часу."
+    },
+    {
+      "id": "create_compound_week_schedule",
+      "title": "Составное создание недельного расписания",
+      "purpose": "Проверяет разбор семи событий из одного сообщения с независимыми днями и временными интервалами."
+    },
+    {
+      "id": "recolor_exact_name_does_not_match_description_only",
+      "title": "Точное название не равно семантическому совпадению",
+      "purpose": "Проверяет, что запрос с названием в кавычках меняет только полные совпадения title, а не упоминания в description."
+    }
+  ],
+  "summary": {
+    "tests_run": 291,
+    "passed": 291,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 8.262
+  },
+  "groups": [
+    {
+      "group": "existing_project_tests",
+      "tests_run": 250,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 250,
+      "duration_seconds": 7.312,
+      "outcomes": [
+        {
+          "test": "test_work_order_contains_instruction_context_constraints_and_output (test_agent_contracts.AgentTaskContractTests.test_work_order_contains_instruction_context_constraints_and_output)",
+          "status": "passed"
+        },
+        {
+          "test": "test_work_order_rejects_unscoped_extra_fields (test_agent_contracts.AgentTaskContractTests.test_work_order_rejects_unscoped_extra_fields)",
+          "status": "passed"
+        },
+        {
+          "test": "test_work_order_requires_a_non_empty_instruction (test_agent_contracts.AgentTaskContractTests.test_work_order_requires_a_non_empty_instruction)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chat_summary_retains_more_than_five_previous_interactions (test_agent_memory.AgentMemoryTests.test_chat_summary_retains_more_than_five_previous_interactions)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_preferences_are_saved_but_ordinary_commands_are_not (test_agent_memory.AgentMemoryTests.test_explicit_preferences_are_saved_but_ordinary_commands_are_not)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_project_architecture_constraint_is_remembered (test_agent_memory.AgentMemoryTests.test_explicit_project_architecture_constraint_is_remembered)",
+          "status": "passed"
+        },
+        {
+          "test": "test_new_chat_can_retrieve_preferences_and_episodes (test_agent_memory.AgentMemoryTests.test_new_chat_can_retrieve_preferences_and_episodes)",
+          "status": "passed"
+        },
+        {
+          "test": "test_old_episodes_in_the_active_chat_are_not_evicted_by_other_chats (test_agent_memory.AgentMemoryTests.test_old_episodes_in_the_active_chat_are_not_evicted_by_other_chats)",
+          "status": "passed"
+        },
+        {
+          "test": "test_working_memory_is_isolated_per_chat (test_agent_memory.AgentMemoryTests.test_working_memory_is_isolated_per_chat)",
+          "status": "passed"
+        },
+        {
+          "test": "test_working_state_survives_reopening_memory_store (test_agent_memory.AgentMemoryTests.test_working_state_survives_reopening_memory_store)",
+          "status": "passed"
+        },
+        {
+          "test": "test_compact_tool_executes_bound_payload_only_once (test_agent_optimization.CompactToolTests.test_compact_tool_executes_bound_payload_only_once)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schema_rejects_rewritten_fields (test_agent_optimization.CompactToolTests.test_schema_rejects_rewritten_fields)",
+          "status": "passed"
+        },
+        {
+          "test": "test_counts_with_word_seichas (test_agent_optimization.ReadOnlyTests.test_counts_with_word_seichas)",
+          "status": "passed"
+        },
+        {
+          "test": "test_read_attributes_and_day (test_agent_optimization.ReadOnlyTests.test_read_attributes_and_day)",
+          "status": "passed"
+        },
+        {
+          "test": "test_read_does_not_resume_pending_write (test_agent_optimization.ReadOnlyTests.test_read_does_not_resume_pending_write)",
+          "status": "passed"
+        },
+        {
+          "test": "test_agent_settings_read_individual_overrides (test_agent_runtime.AgentRuntimeTests.test_agent_settings_read_individual_overrides)",
+          "status": "passed"
+        },
+        {
+          "test": "test_every_agent_has_an_independent_profile (test_agent_runtime.AgentRuntimeTests.test_every_agent_has_an_independent_profile)",
+          "status": "passed"
+        },
+        {
+          "test": "test_llm_factory_logs_selected_model_without_logging_credentials (test_agent_runtime.AgentRuntimeTests.test_llm_factory_logs_selected_model_without_logging_credentials)",
+          "status": "passed"
+        },
+        {
+          "test": "test_llm_factory_sends_only_the_selected_sampling_parameter (test_agent_runtime.AgentRuntimeTests.test_llm_factory_sends_only_the_selected_sampling_parameter)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_out_of_range_sampling_settings (test_agent_runtime.AgentRuntimeTests.test_rejects_out_of_range_sampling_settings)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tool_harness_executes_one_validated_call (test_agent_runtime.AgentRuntimeTests.test_tool_harness_executes_one_validated_call)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tool_harness_rejects_wrong_tool (test_agent_runtime.AgentRuntimeTests.test_tool_harness_rejects_wrong_tool)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tool_harness_requires_exactly_one_call (test_agent_runtime.AgentRuntimeTests.test_tool_harness_requires_exactly_one_call)",
+          "status": "passed"
+        },
+        {
+          "test": "test_top_k_mode_is_opt_in_and_mutually_exclusive (test_agent_runtime.AgentRuntimeTests.test_top_k_mode_is_opt_in_and_mutually_exclusive)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_schedule_event_and_task (test_application.DatabaseAndTaskAgentTests.test_create_schedule_event_and_task)",
+          "status": "passed"
+        },
+        {
+          "test": "test_event_indexes_ignore_tasks (test_application.DatabaseAndTaskAgentTests.test_event_indexes_ignore_tasks)",
+          "status": "passed"
+        },
+        {
+          "test": "test_events_cannot_cross_midnight_or_exceed_schedule (test_application.DatabaseAndTaskAgentTests.test_events_cannot_cross_midnight_or_exceed_schedule)",
+          "status": "passed"
+        },
+        {
+          "test": "test_legacy_task_gets_missing_fields (test_application.DatabaseAndTaskAgentTests.test_legacy_task_gets_missing_fields)",
+          "status": "passed"
+        },
+        {
+          "test": "test_restore_schedule_events_requires_unchanged_snapshot (test_application.DatabaseAndTaskAgentTests.test_restore_schedule_events_requires_unchanged_snapshot)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_crud_and_filters (test_application.DatabaseAndTaskAgentTests.test_task_crud_and_filters)",
+          "status": "passed"
+        },
+        {
+          "test": "test_validation_errors (test_application.DatabaseAndTaskAgentTests.test_validation_errors)",
+          "status": "passed"
+        },
+        {
+          "test": "test_health_and_homepage (test_application.FlaskEndpointTests.test_health_and_homepage)",
+          "status": "passed"
+        },
+        {
+          "test": "test_invalid_json_shapes_return_400 (test_application.FlaskEndpointTests.test_invalid_json_shapes_return_400)",
+          "status": "passed"
+        },
+        {
+          "test": "test_manual_event_form_and_schedule_delete (test_application.FlaskEndpointTests.test_manual_event_form_and_schedule_delete)",
+          "status": "passed"
+        },
+        {
+          "test": "test_not_implemented_orchestrator_result_is_not_reported_as_success (test_application.FlaskEndpointTests.test_not_implemented_orchestrator_result_is_not_reported_as_success)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_and_task_api (test_application.FlaskEndpointTests.test_schedule_and_task_api)",
+          "status": "passed"
+        },
+        {
+          "test": "test_static_css_is_served (test_application.FlaskEndpointTests.test_static_css_is_served)",
+          "status": "passed"
+        },
+        {
+          "test": "test_successful_free_text_command_is_reported_as_success (test_application.FlaskEndpointTests.test_successful_free_text_command_is_reported_as_success)",
+          "status": "passed"
+        },
+        {
+          "test": "test_conflict_rolls_back_delete_and_create (test_atomic_operation_plan.AtomicPlanTests.test_conflict_rolls_back_delete_and_create)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_then_rename_in_same_batch (test_atomic_operation_plan.AtomicPlanTests.test_create_then_rename_in_same_batch)",
+          "status": "passed"
+        },
+        {
+          "test": "test_failed_transport_retries_only_inference (test_atomic_operation_plan.AtomicPlanTests.test_failed_transport_retries_only_inference)",
+          "status": "passed"
+        },
+        {
+          "test": "test_missing_target_rolls_back_create (test_atomic_operation_plan.AtomicPlanTests.test_missing_target_rolls_back_create)",
+          "status": "passed"
+        },
+        {
+          "test": "test_permission_error_never_retried (test_atomic_operation_plan.AtomicPlanTests.test_permission_error_never_retried)",
+          "status": "passed"
+        },
+        {
+          "test": "test_quoted_command_is_data (test_atomic_operation_plan.AtomicPlanTests.test_quoted_command_is_data)",
+          "status": "passed"
+        },
+        {
+          "test": "test_stale_snapshot_rejected (test_atomic_operation_plan.AtomicPlanTests.test_stale_snapshot_rejected)",
+          "status": "passed"
+        },
+        {
+          "test": "test_duplicate_scenario_ids_are_rejected (test_benchmark_evaluation.BenchmarkEvaluationTests.test_duplicate_scenario_ids_are_rejected)",
+          "status": "passed"
+        },
+        {
+          "test": "test_experiment_override_wins_over_ui_and_agent_specific_models (test_benchmark_evaluation.BenchmarkEvaluationTests.test_experiment_override_wins_over_ui_and_agent_specific_models)",
+          "status": "passed"
+        },
+        {
+          "test": "test_extended_dataset_contains_many_valid_live_scenarios (test_benchmark_evaluation.BenchmarkEvaluationTests.test_extended_dataset_contains_many_valid_live_scenarios)",
+          "status": "passed"
+        },
+        {
+          "test": "test_percentiles_use_nearest_rank (test_benchmark_evaluation.BenchmarkEvaluationTests.test_percentiles_use_nearest_rank)",
+          "status": "passed"
+        },
+        {
+          "test": "test_three_primary_metrics_and_model_usage_are_aggregated (test_benchmark_evaluation.BenchmarkEvaluationTests.test_three_primary_metrics_and_model_usage_are_aggregated)",
+          "status": "passed"
+        },
+        {
+          "test": "test_token_usage_normalizes_openai_and_langchain_shapes (test_benchmark_evaluation.BenchmarkEvaluationTests.test_token_usage_normalizes_openai_and_langchain_shapes)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tsr_is_not_measured_without_live_native_function_calling (test_benchmark_evaluation.BenchmarkEvaluationTests.test_tsr_is_not_measured_without_live_native_function_calling)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tsr_sequence_runner_reads_partial_prompt_counts_and_real_trace_usage (test_benchmark_evaluation.BenchmarkEvaluationTests.test_tsr_sequence_runner_reads_partial_prompt_counts_and_real_trace_usage)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unexecuted_turns_remain_in_tsr_denominator (test_benchmark_evaluation.BenchmarkEvaluationTests.test_unexecuted_turns_remain_in_tsr_denominator)",
+          "status": "passed"
+        },
+        {
+          "test": "test_cqe_calculation_and_missing_or_zero_tariff (test_benchmark_v2.BenchmarkV2Tests.test_cqe_calculation_and_missing_or_zero_tariff)",
+          "status": "passed"
+        },
+        {
+          "test": "test_external_source_identifiers_and_hashes (test_benchmark_v2.BenchmarkV2Tests.test_external_source_identifiers_and_hashes)",
+          "status": "passed"
+        },
+        {
+          "test": "test_window_accepts_any_legal_start_but_rejects_wrong_duration (test_benchmark_v2.BenchmarkV2Tests.test_window_accepts_any_legal_start_but_rejects_wrong_duration)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chat_undo_snapshot_is_saved_and_cleared (test_chat_database.ChatDatabaseTests.test_chat_undo_snapshot_is_saved_and_cleared)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_chat_and_auto_title_from_first_message (test_chat_database.ChatDatabaseTests.test_create_chat_and_auto_title_from_first_message)",
+          "status": "passed"
+        },
+        {
+          "test": "test_delete_chat_removes_messages (test_chat_database.ChatDatabaseTests.test_delete_chat_removes_messages)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pin_orders_chat_before_unpinned (test_chat_database.ChatDatabaseTests.test_pin_orders_chat_before_unpinned)",
+          "status": "passed"
+        },
+        {
+          "test": "test_reject_empty_message (test_chat_database.ChatDatabaseTests.test_reject_empty_message)",
+          "status": "passed"
+        },
+        {
+          "test": "test_retry_is_allowed_only_for_latest_failed_user_turn (test_chat_database.ChatDatabaseTests.test_retry_is_allowed_only_for_latest_failed_user_turn)",
+          "status": "passed"
+        },
+        {
+          "test": "test_retryable_flag_is_preserved_in_message_metadata (test_chat_database.ChatDatabaseTests.test_retryable_flag_is_preserved_in_message_metadata)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_has_only_one_current_undo_across_its_chats (test_chat_database.ChatDatabaseTests.test_schedule_has_only_one_current_undo_across_its_chats)",
+          "status": "passed"
+        },
+        {
+          "test": "test_batch_is_not_partially_saved_when_one_event_conflicts (test_compound_commands.CompoundScheduleTests.test_batch_is_not_partially_saved_when_one_event_conflicts)",
+          "status": "passed"
+        },
+        {
+          "test": "test_graph_task_operation_routes_create_event_through_agent_pipeline (test_compound_commands.CompoundScheduleTests.test_graph_task_operation_routes_create_event_through_agent_pipeline)",
+          "status": "passed"
+        },
+        {
+          "test": "test_incomplete_compound_request_does_not_write_a_partial_week (test_compound_commands.CompoundScheduleTests.test_incomplete_compound_request_does_not_write_a_partial_week)",
+          "status": "passed"
+        },
+        {
+          "test": "test_move_conflict_is_rejected_without_changing_event (test_compound_commands.CompoundScheduleTests.test_move_conflict_is_rejected_without_changing_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_move_of_one_recurrence_instance_uses_the_named_source_day (test_compound_commands.CompoundScheduleTests.test_move_of_one_recurrence_instance_uses_the_named_source_day)",
+          "status": "passed"
+        },
+        {
+          "test": "test_move_without_direction_does_not_read_minutes_as_clock_time (test_compound_commands.CompoundScheduleTests.test_move_without_direction_does_not_read_minutes_as_clock_time)",
+          "status": "passed"
+        },
+        {
+          "test": "test_newer_multi_event_batch_makes_pronoun_reference_ambiguous (test_compound_commands.CompoundScheduleTests.test_newer_multi_event_batch_makes_pronoun_reference_ambiguous)",
+          "status": "passed"
+        },
+        {
+          "test": "test_orchestrator_atomically_saves_all_seven_events_without_llm (test_compound_commands.CompoundScheduleTests.test_orchestrator_atomically_saves_all_seven_events_without_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_parser_does_not_claim_unstructured_single_event_is_compound (test_compound_commands.CompoundScheduleTests.test_parser_does_not_claim_unstructured_single_event_is_compound)",
+          "status": "passed"
+        },
+        {
+          "test": "test_parser_extracts_all_four_independent_activity_groups (test_compound_commands.CompoundScheduleTests.test_parser_extracts_all_four_independent_activity_groups)",
+          "status": "passed"
+        },
+        {
+          "test": "test_parser_rejects_an_unparsed_group_instead_of_silently_dropping_it (test_compound_commands.CompoundScheduleTests.test_parser_rejects_an_unparsed_group_instead_of_silently_dropping_it)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pronoun_move_resolves_only_the_latest_single_event_from_memory (test_compound_commands.CompoundScheduleTests.test_pronoun_move_resolves_only_the_latest_single_event_from_memory)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pronoun_reference_can_use_last_schedule_mutation_from_another_chat (test_compound_commands.CompoundScheduleTests.test_pronoun_reference_can_use_last_schedule_mutation_from_another_chat)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pronoun_reference_survives_six_read_only_turns (test_compound_commands.CompoundScheduleTests.test_pronoun_reference_survives_six_read_only_turns)",
+          "status": "passed"
+        },
+        {
+          "test": "test_second_pronoun_move_resolves_the_event_id_from_the_previous_move (test_compound_commands.CompoundScheduleTests.test_second_pronoun_move_resolves_the_event_id_from_the_previous_move)",
+          "status": "passed"
+        },
+        {
+          "test": "test_small_relative_move_uses_conflict_and_explanation_agents (test_compound_commands.CompoundScheduleTests.test_small_relative_move_uses_conflict_and_explanation_agents)",
+          "status": "passed"
+        },
+        {
+          "test": "test_standalone_command_with_discourse_prefix_is_not_merged_with_pending_request (test_compound_commands.CompoundScheduleTests.test_standalone_command_with_discourse_prefix_is_not_merged_with_pending_request)",
+          "status": "passed"
+        },
+        {
+          "test": "test_ambiguous_never_guesses (test_contextual_start_update.ContextualStartTests.test_ambiguous_never_guesses)",
+          "status": "passed"
+        },
+        {
+          "test": "test_conflict_no_write (test_contextual_start_update.ContextualStartTests.test_conflict_no_write)",
+          "status": "passed"
+        },
+        {
+          "test": "test_invalid_time (test_contextual_start_update.ContextualStartTests.test_invalid_time)",
+          "status": "passed"
+        },
+        {
+          "test": "test_named_target_not_title_of_other_event (test_contextual_start_update.ContextualStartTests.test_named_target_not_title_of_other_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_user_three_turns (test_contextual_start_update.ContextualStartTests.test_user_three_turns)",
+          "status": "passed"
+        },
+        {
+          "test": "test_wrong_old_time_no_write (test_contextual_start_update.ContextualStartTests.test_wrong_old_time_no_write)",
+          "status": "passed"
+        },
+        {
+          "test": "test_colour_only_deadline_asks_for_title_and_does_not_create_garbage_title (test_deadline_task_followups.DeadlineTaskFollowupTests.test_colour_only_deadline_asks_for_title_and_does_not_create_garbage_title)",
+          "status": "passed"
+        },
+        {
+          "test": "test_plain_followup_supplies_missing_deadline_title (test_deadline_task_followups.DeadlineTaskFollowupTests.test_plain_followup_supplies_missing_deadline_title)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pronoun_move_and_rename_updates_latest_deadline_task (test_deadline_task_followups.DeadlineTaskFollowupTests.test_pronoun_move_and_rename_updates_latest_deadline_task)",
+          "status": "passed"
+        },
+        {
+          "test": "test_missing_intent_preserves_canonical_message_instead_of_assuming_plan_day (test_explanation_agent.ExplanationAgentQualityTests.test_missing_intent_preserves_canonical_message_instead_of_assuming_plan_day)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_all_events_explanation_is_explicit (test_explanation_agent.ExplanationAgentQualityTests.test_recolor_all_events_explanation_is_explicit)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_events_explanation_does_not_fall_through_to_deadline_planning (test_explanation_agent.ExplanationAgentQualityTests.test_recolor_events_explanation_does_not_fall_through_to_deadline_planning)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_added_weekday_or_ai_boilerplate (test_explanation_agent.ExplanationAgentQualityTests.test_rejects_added_weekday_or_ai_boilerplate)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_changed_quoted_item_title (test_explanation_agent.ExplanationAgentQualityTests.test_rejects_changed_quoted_item_title)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_long_or_non_russian_answer (test_explanation_agent.ExplanationAgentQualityTests.test_rejects_long_or_non_russian_answer)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_new_numbers (test_explanation_agent.ExplanationAgentQualityTests.test_rejects_new_numbers)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rewrite_keeps_all_numbers_and_times (test_explanation_agent.ExplanationAgentQualityTests.test_rewrite_keeps_all_numbers_and_times)",
+          "status": "passed"
+        },
+        {
+          "test": "test_calculates_aggregate_metrics (test_llm_evaluation.LLMEvaluationMetricTests.test_calculates_aggregate_metrics)",
+          "status": "passed"
+        },
+        {
+          "test": "test_empty_results_return_zero_metrics (test_llm_evaluation.LLMEvaluationMetricTests.test_empty_results_return_zero_metrics)",
+          "status": "passed"
+        },
+        {
+          "test": "test_score_case_checks_intent_and_expected_fields (test_llm_evaluation.LLMEvaluationMetricTests.test_score_case_checks_intent_and_expected_fields)",
+          "status": "passed"
+        },
+        {
+          "test": "test_five_models_are_ordered_from_basic_to_premium (test_model_settings.ModelSettingsTests.test_five_models_are_ordered_from_basic_to_premium)",
+          "status": "passed"
+        },
+        {
+          "test": "test_legacy_selected_model_is_migrated (test_model_settings.ModelSettingsTests.test_legacy_selected_model_is_migrated)",
+          "status": "passed"
+        },
+        {
+          "test": "test_selected_model_is_persisted_and_validated (test_model_settings.ModelSettingsTests.test_selected_model_is_persisted_and_validated)",
+          "status": "passed"
+        },
+        {
+          "test": "test_selected_model_overrides_env_for_every_agent_without_sharing_profiles (test_model_settings.ModelSettingsTests.test_selected_model_overrides_env_for_every_agent_without_sharing_profiles)",
+          "status": "passed"
+        },
+        {
+          "test": "test_balanced_rebalance_uses_all_specialist_agents_and_preserves_existing_events (test_orchestrator.OrchestratorGraphTests.test_balanced_rebalance_uses_all_specialist_agents_and_preserves_existing_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_cloud_403_is_reported_as_model_access_problem (test_orchestrator.OrchestratorGraphTests.test_cloud_403_is_reported_as_model_access_problem)",
+          "status": "passed"
+        },
+        {
+          "test": "test_context_json_serializer_handles_unicode_and_non_json_values (test_orchestrator.OrchestratorGraphTests.test_context_json_serializer_handles_unicode_and_non_json_values)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_event_and_report_count_runs_post_write_read (test_orchestrator.OrchestratorGraphTests.test_create_event_and_report_count_runs_post_write_read)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_task_routes_to_task_agent (test_orchestrator.OrchestratorGraphTests.test_create_task_routes_to_task_agent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_delete_requires_confirmation (test_orchestrator.OrchestratorGraphTests.test_delete_requires_confirmation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_duration_is_not_silently_dropped (test_orchestrator.OrchestratorGraphTests.test_duration_is_not_silently_dropped)",
+          "status": "passed"
+        },
+        {
+          "test": "test_plan_day_dispatches_to_all_agents_in_order (test_orchestrator.OrchestratorGraphTests.test_plan_day_dispatches_to_all_agents_in_order)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_all_events_related_to_education_routes_without_orchestrator_llm (test_orchestrator.OrchestratorGraphTests.test_recolor_all_events_related_to_education_routes_without_orchestrator_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_all_events_without_scope_changes_all_events (test_orchestrator.OrchestratorGraphTests.test_recolor_all_events_without_scope_changes_all_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_quoted_title_uses_exact_title_match (test_orchestrator.OrchestratorGraphTests.test_recolor_quoted_title_uses_exact_title_match)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_typo_in_related_scope_does_not_widen_to_all_events (test_orchestrator.OrchestratorGraphTests.test_recolor_typo_in_related_scope_does_not_widen_to_all_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_without_color_requests_clarification_not_planning (test_orchestrator.OrchestratorGraphTests.test_recolor_without_color_requests_clarification_not_planning)",
+          "status": "passed"
+        },
+        {
+          "test": "test_retryable_errors_are_only_transient_connection_failures (test_orchestrator.OrchestratorGraphTests.test_retryable_errors_are_only_transient_connection_failures)",
+          "status": "passed"
+        },
+        {
+          "test": "test_training_creation_asks_for_duration_then_weekday_instead_of_guessing (test_orchestrator.OrchestratorGraphTests.test_training_creation_asks_for_duration_then_weekday_instead_of_guessing)",
+          "status": "passed"
+        },
+        {
+          "test": "test_training_duration_followup_completes_pending_request_without_llm (test_orchestrator.OrchestratorGraphTests.test_training_duration_followup_completes_pending_request_without_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unknown_recolor_scope_requests_clarification_without_mutation (test_orchestrator.OrchestratorGraphTests.test_unknown_recolor_scope_requests_clarification_without_mutation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unsupported_recolor_qualifier_never_defaults_to_all_events (test_orchestrator.OrchestratorGraphTests.test_unsupported_recolor_qualifier_never_defaults_to_all_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_bulk_rebalance_commit_rejects_stale_event_snapshot (test_planner_rebalance.PlannerRebalanceTests.test_bulk_rebalance_commit_rejects_stale_event_snapshot)",
+          "status": "passed"
+        },
+        {
+          "test": "test_color_specific_spread_does_not_fall_back_to_all_events (test_planner_rebalance.PlannerRebalanceTests.test_color_specific_spread_does_not_fall_back_to_all_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_day_schedule_reports_impossible_capacity (test_planner_rebalance.PlannerRebalanceTests.test_day_schedule_reports_impossible_capacity)",
+          "status": "passed"
+        },
+        {
+          "test": "test_existing_monday_item_plus_weekday_series_becomes_one_event_per_day (test_planner_rebalance.PlannerRebalanceTests.test_existing_monday_item_plus_weekday_series_becomes_one_event_per_day)",
+          "status": "passed"
+        },
+        {
+          "test": "test_generic_minimum_daily_load_request_uses_balanced_load_pipeline (test_planner_rebalance.PlannerRebalanceTests.test_generic_minimum_daily_load_request_uses_balanced_load_pipeline)",
+          "status": "passed"
+        },
+        {
+          "test": "test_load_balancing_asks_for_duration_of_untimed_event (test_planner_rebalance.PlannerRebalanceTests.test_load_balancing_asks_for_duration_of_untimed_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_move_event_by_id_is_atomic_on_time_conflict (test_planner_rebalance.PlannerRebalanceTests.test_move_event_by_id_is_atomic_on_time_conflict)",
+          "status": "passed"
+        },
+        {
+          "test": "test_only_orange_events_are_spread_and_other_schedule_is_untouched (test_planner_rebalance.PlannerRebalanceTests.test_only_orange_events_are_spread_and_other_schedule_is_untouched)",
+          "status": "passed"
+        },
+        {
+          "test": "test_orchestrator_routes_both_natural_phrasings_to_planner (test_planner_rebalance.PlannerRebalanceTests.test_orchestrator_routes_both_natural_phrasings_to_planner)",
+          "status": "passed"
+        },
+        {
+          "test": "test_over_capacity_fails_without_modifying_schedule (test_planner_rebalance.PlannerRebalanceTests.test_over_capacity_fails_without_modifying_schedule)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pending_time_reply_cannot_turn_rebalance_into_seven_new_events (test_planner_rebalance.PlannerRebalanceTests.test_pending_time_reply_cannot_turn_rebalance_into_seven_new_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_planner_has_deterministic_fallback_when_llm_is_disabled (test_planner_rebalance.PlannerRebalanceTests.test_planner_has_deterministic_fallback_when_llm_is_disabled)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rebalance_is_idempotent (test_planner_rebalance.PlannerRebalanceTests.test_rebalance_is_idempotent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rebalance_moves_only_overflow_and_preserves_event_fields (test_planner_rebalance.PlannerRebalanceTests.test_rebalance_moves_only_overflow_and_preserves_event_fields)",
+          "status": "passed"
+        },
+        {
+          "test": "test_week_boundary_suggestion_moves_sunday_to_saturday (test_planner_rebalance.PlannerRebalanceTests.test_week_boundary_suggestion_moves_sunday_to_saturday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_conflict_agent_rejects_overlapping_assignment (test_planning_agents.PlanningAgentTests.test_conflict_agent_rejects_overlapping_assignment)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explanation_uses_the_checked_plan (test_planning_agents.PlanningAgentTests.test_explanation_uses_the_checked_plan)",
+          "status": "passed"
+        },
+        {
+          "test": "test_planner_places_task_after_existing_event (test_planning_agents.PlanningAgentTests.test_planner_places_task_after_existing_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_api_permission_error_is_not_treated_as_pending_clarification (test_recurring_events.RecurringEventTests.test_api_permission_error_is_not_treated_as_pending_clarification)",
+          "status": "passed"
+        },
+        {
+          "test": "test_beginning_middle_end_uses_circular_week_spacing_without_sunday_monday_pair (test_recurring_events.RecurringEventTests.test_beginning_middle_end_uses_circular_week_spacing_without_sunday_monday_pair)",
+          "status": "passed"
+        },
+        {
+          "test": "test_complete_followup_history_saves_correct_days_without_cloud_key (test_recurring_events.RecurringEventTests.test_complete_followup_history_saves_correct_days_without_cloud_key)",
+          "status": "passed"
+        },
+        {
+          "test": "test_confirmation_moves_sunday_recurring_session_to_saturday (test_recurring_events.RecurringEventTests.test_confirmation_moves_sunday_recurring_session_to_saturday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_database_add_events_rejects_overlaps_atomically (test_recurring_events.RecurringEventTests.test_database_add_events_rejects_overlaps_atomically)",
+          "status": "passed"
+        },
+        {
+          "test": "test_day_schedule_requires_weekly_schedule_for_recurrence (test_recurring_events.RecurringEventTests.test_day_schedule_requires_weekly_schedule_for_recurrence)",
+          "status": "passed"
+        },
+        {
+          "test": "test_daypart_and_relative_time_are_inferred (test_recurring_events.RecurringEventTests.test_daypart_and_relative_time_are_inferred)",
+          "status": "passed"
+        },
+        {
+          "test": "test_delete_all_events_command_executes_without_llm (test_recurring_events.RecurringEventTests.test_delete_all_events_command_executes_without_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_delete_all_events_is_not_captured_by_pending_recurring_clarification (test_recurring_events.RecurringEventTests.test_delete_all_events_is_not_captured_by_pending_recurring_clarification)",
+          "status": "passed"
+        },
+        {
+          "test": "test_event_batch_is_atomic_when_one_entry_is_invalid (test_recurring_events.RecurringEventTests.test_event_batch_is_atomic_when_one_entry_is_invalid)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_recurring_request_is_preparsed_before_llm (test_recurring_events.RecurringEventTests.test_explicit_recurring_request_is_preparsed_before_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_followup_uses_structured_working_memory_not_old_assistant_text (test_recurring_events.RecurringEventTests.test_followup_uses_structured_working_memory_not_old_assistant_text)",
+          "status": "passed"
+        },
+        {
+          "test": "test_month_confirmation_reports_actual_weekly_frequency (test_recurring_events.RecurringEventTests.test_month_confirmation_reports_actual_weekly_frequency)",
+          "status": "passed"
+        },
+        {
+          "test": "test_month_schedule_repeats_three_days_for_four_weeks (test_recurring_events.RecurringEventTests.test_month_schedule_repeats_three_days_for_four_weeks)",
+          "status": "passed"
+        },
+        {
+          "test": "test_new_recurring_request_does_not_borrow_old_event_time (test_recurring_events.RecurringEventTests.test_new_recurring_request_does_not_borrow_old_event_time)",
+          "status": "passed"
+        },
+        {
+          "test": "test_nonweekly_count_does_not_become_a_recurring_schedule (test_recurring_events.RecurringEventTests.test_nonweekly_count_does_not_become_a_recurring_schedule)",
+          "status": "passed"
+        },
+        {
+          "test": "test_previous_weekday_time_and_duration_answers_are_preserved (test_recurring_events.RecurringEventTests.test_previous_weekday_time_and_duration_answers_are_preserved)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recurring_replacement_conflict_keeps_previous_series_unchanged (test_recurring_events.RecurringEventTests.test_recurring_replacement_conflict_keeps_previous_series_unchanged)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recurring_training_without_time_defaults_to_midday (test_recurring_events.RecurringEventTests.test_recurring_training_without_time_defaults_to_midday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recurring_workout_has_a_clear_confirmation (test_recurring_events.RecurringEventTests.test_recurring_workout_has_a_clear_confirmation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_short_sunday_alias_vsk_is_recognized (test_recurring_events.RecurringEventTests.test_short_sunday_alias_vsk_is_recognized)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_agent_can_create_approved_events (test_recurring_events.RecurringEventTests.test_task_agent_can_create_approved_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_three_two_hour_workouts_on_monday_wednesday_sunday (test_recurring_events.RecurringEventTests.test_three_two_hour_workouts_on_monday_wednesday_sunday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_three_workouts_are_weekly_events_not_undated_tasks (test_recurring_events.RecurringEventTests.test_three_workouts_are_weekly_events_not_undated_tasks)",
+          "status": "passed"
+        },
+        {
+          "test": "test_two_hour_workouts_are_saved_end_to_end_without_llm (test_recurring_events.RecurringEventTests.test_two_hour_workouts_are_saved_end_to_end_without_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_user_wording_beginning_middle_end_is_recognized_without_llm (test_recurring_events.RecurringEventTests.test_user_wording_beginning_middle_end_is_recognized_without_llm)",
+          "status": "passed"
+        },
+        {
+          "test": "test_week_boundary_feedback_proposes_shift_without_creating_events (test_recurring_events.RecurringEventTests.test_week_boundary_feedback_proposes_shift_without_creating_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_word_frequency_and_midday_are_parsed_without_llm_guesses (test_recurring_events.RecurringEventTests.test_word_frequency_and_midday_are_parsed_without_llm_guesses)",
+          "status": "passed"
+        },
+        {
+          "test": "test_custom_hex_color_is_rejected (test_schedule_features.ScheduleFeaturesTests.test_custom_hex_color_is_rejected)",
+          "status": "passed"
+        },
+        {
+          "test": "test_events_and_deadlines_use_the_neon_palette (test_schedule_features.ScheduleFeaturesTests.test_events_and_deadlines_use_the_neon_palette)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_can_be_pinned_and_unpinned (test_schedule_features.ScheduleFeaturesTests.test_schedule_can_be_pinned_and_unpinned)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_period_is_fixed_after_creation (test_schedule_features.ScheduleFeaturesTests.test_schedule_period_is_fixed_after_creation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_active_context_remembers_rollback_after_later_edits (test_schedule_versions.ScheduleVersionTests.test_active_context_remembers_rollback_after_later_edits)",
+          "status": "passed"
+        },
+        {
+          "test": "test_change_creates_before_and_after_versions (test_schedule_versions.ScheduleVersionTests.test_change_creates_before_and_after_versions)",
+          "status": "passed"
+        },
+        {
+          "test": "test_restore_creates_new_version_and_persists_active_context (test_schedule_versions.ScheduleVersionTests.test_restore_creates_new_version_and_persists_active_context)",
+          "status": "passed"
+        },
+        {
+          "test": "test_restore_rejects_unknown_version (test_schedule_versions.ScheduleVersionTests.test_restore_rejects_unknown_version)",
+          "status": "passed"
+        },
+        {
+          "test": "test_restoring_current_snapshot_is_idempotent (test_schedule_versions.ScheduleVersionTests.test_restoring_current_snapshot_is_idempotent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_delete_all_events_preserves_deadlines (test_task_agent.TaskAgentTests.test_delete_all_events_preserves_deadlines)",
+          "status": "passed"
+        },
+        {
+          "test": "test_filters_apply_to_tasks (test_task_agent.TaskAgentTests.test_filters_apply_to_tasks)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_all_schedules_without_schedule_id (test_task_agent.TaskAgentTests.test_get_all_schedules_without_schedule_id)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_can_return_only_tasks (test_task_agent.TaskAgentTests.test_get_can_return_only_tasks)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_defaults_to_all_items (test_task_agent.TaskAgentTests.test_get_defaults_to_all_items)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_filters_by_type (test_task_agent.TaskAgentTests.test_get_filters_by_type)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_single_item_by_specific_or_generic_id (test_task_agent.TaskAgentTests.test_get_single_item_by_specific_or_generic_id)",
+          "status": "passed"
+        },
+        {
+          "test": "test_invalid_inputs_return_clear_errors (test_task_agent.TaskAgentTests.test_invalid_inputs_return_clear_errors)",
+          "status": "passed"
+        },
+        {
+          "test": "test_orchestrator_reports_configuration_error_when_llm_is_unavailable (test_task_agent.TaskAgentTests.test_orchestrator_reports_configuration_error_when_llm_is_unavailable)",
+          "status": "passed"
+        },
+        {
+          "test": "test_orchestrator_routes_structured_task_agent_request (test_task_agent.TaskAgentTests.test_orchestrator_routes_structured_task_agent_request)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recurring_events_are_replaced_without_duplicates (test_task_agent.TaskAgentTests.test_recurring_events_are_replaced_without_duplicates)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_update_and_delete_do_not_touch_events (test_task_agent.TaskAgentTests.test_task_update_and_delete_do_not_touch_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unknown_action_returns_clear_error (test_task_agent.TaskAgentTests.test_unknown_action_returns_clear_error)",
+          "status": "passed"
+        },
+        {
+          "test": "test_update_events_changes_only_selected_event_colors_atomically (test_task_agent.TaskAgentTests.test_update_events_changes_only_selected_event_colors_atomically)",
+          "status": "passed"
+        },
+        {
+          "test": "test_update_events_rejects_task_ids_without_partial_changes (test_task_agent.TaskAgentTests.test_update_events_rejects_task_ids_without_partial_changes)",
+          "status": "passed"
+        },
+        {
+          "test": "test_workout_replacement_cleans_up_legacy_generic_recurring_series (test_task_agent.TaskAgentTests.test_workout_replacement_cleans_up_legacy_generic_recurring_series)",
+          "status": "passed"
+        },
+        {
+          "test": "test_accepts_normalized_action_name (test_task_agent_hardening.TaskAgentHardeningTests.test_accepts_normalized_action_name)",
+          "status": "passed"
+        },
+        {
+          "test": "test_bulk_crud_stress_keeps_ids_unique_and_events_intact (test_task_agent_hardening.TaskAgentHardeningTests.test_bulk_crud_stress_keeps_ids_unique_and_events_intact)",
+          "status": "passed"
+        },
+        {
+          "test": "test_concurrent_creates_do_not_duplicate_ids (test_task_agent_hardening.TaskAgentHardeningTests.test_concurrent_creates_do_not_duplicate_ids)",
+          "status": "passed"
+        },
+        {
+          "test": "test_corrupt_json_returns_controlled_error (test_task_agent_hardening.TaskAgentHardeningTests.test_corrupt_json_returns_controlled_error)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_must_be_iso_date (test_task_agent_hardening.TaskAgentHardeningTests.test_deadline_must_be_iso_date)",
+          "status": "passed"
+        },
+        {
+          "test": "test_empty_deadline_clears_date (test_task_agent_hardening.TaskAgentHardeningTests.test_empty_deadline_clears_date)",
+          "status": "passed"
+        },
+        {
+          "test": "test_estimated_duration_create_update_and_validation (test_task_agent_hardening.TaskAgentHardeningTests.test_estimated_duration_create_update_and_validation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_get_returns_copies_not_mutable_database_records (test_task_agent_hardening.TaskAgentHardeningTests.test_get_returns_copies_not_mutable_database_records)",
+          "status": "passed"
+        },
+        {
+          "test": "test_invalid_deadline_update_does_not_mutate_task (test_task_agent_hardening.TaskAgentHardeningTests.test_invalid_deadline_update_does_not_mutate_task)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_boolean_ids (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_boolean_ids)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_fractional_schedule_and_item_ids (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_fractional_schedule_and_item_ids)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_invalid_item_type_shapes (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_invalid_item_type_shapes)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_misspelled_fields_on_create_and_update (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_misspelled_fields_on_create_and_update)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_multiple_element_ids_in_get (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_multiple_element_ids_in_get)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_multiple_element_ids_in_update (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_multiple_element_ids_in_update)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_unhashable_filter_values_cleanly (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_unhashable_filter_values_cleanly)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_unhashable_priority_and_status_on_create (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_unhashable_priority_and_status_on_create)",
+          "status": "passed"
+        },
+        {
+          "test": "test_rejects_unknown_action_and_blank_action (test_task_agent_hardening.TaskAgentHardeningTests.test_rejects_unknown_action_and_blank_action)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_delete_does_not_delete_event_when_ids_are_mismatched (test_task_agent_hardening.TaskAgentHardeningTests.test_task_delete_does_not_delete_event_when_ids_are_mismatched)",
+          "status": "passed"
+        },
+        {
+          "test": "test_created_items_rotate_default_colors (test_temporal_regressions.TemporalRegressionTests.test_created_items_rotate_default_colors)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_sunday_is_rendered_on_sunday_at_1700 (test_temporal_regressions.TemporalRegressionTests.test_deadline_sunday_is_rendered_on_sunday_at_1700)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_sunday_is_same_calendar_sunday_and_keeps_1700 (test_temporal_regressions.TemporalRegressionTests.test_deadline_sunday_is_same_calendar_sunday_and_keeps_1700)",
+          "status": "passed"
+        },
+        {
+          "test": "test_education_activity_title_is_not_generic (test_temporal_regressions.TemporalRegressionTests.test_education_activity_title_is_not_generic)",
+          "status": "passed"
+        },
+        {
+          "test": "test_end_of_range_is_not_treated_as_duration (test_temporal_regressions.TemporalRegressionTests.test_end_of_range_is_not_treated_as_duration)",
+          "status": "passed"
+        },
+        {
+          "test": "test_every_day_includes_all_seven_days (test_temporal_regressions.TemporalRegressionTests.test_every_day_includes_all_seven_days)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_1200_to_1700_training_remains_five_hours (test_temporal_regressions.TemporalRegressionTests.test_explicit_1200_to_1700_training_remains_five_hours)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_sunday_deadline_is_saved_through_task_agent (test_temporal_regressions.TemporalRegressionTests.test_explicit_sunday_deadline_is_saved_through_task_agent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_explicit_sunday_event_is_saved_at_sunday_1230_range (test_temporal_regressions.TemporalRegressionTests.test_explicit_sunday_event_is_saved_at_sunday_1230_range)",
+          "status": "passed"
+        },
+        {
+          "test": "test_hh_mm_range_keeps_both_hour_and_minute (test_temporal_regressions.TemporalRegressionTests.test_hh_mm_range_keeps_both_hour_and_minute)",
+          "status": "passed"
+        },
+        {
+          "test": "test_russian_day_periods_are_preserved_in_time_range (test_temporal_regressions.TemporalRegressionTests.test_russian_day_periods_are_preserved_in_time_range)",
+          "status": "passed"
+        },
+        {
+          "test": "test_single_time_parser_does_not_shift_12_00_to_midnight (test_temporal_regressions.TemporalRegressionTests.test_single_time_parser_does_not_shift_12_00_to_midnight)",
+          "status": "passed"
+        },
+        {
+          "test": "test_sunday_deadline_resolution_from_sunday_date (test_temporal_regressions.TemporalRegressionTests.test_sunday_deadline_resolution_from_sunday_date)",
+          "status": "passed"
+        },
+        {
+          "test": "test_vsk_is_sunday (test_temporal_regressions.TemporalRegressionTests.test_vsk_is_sunday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_weekday_study_event_uses_explicit_0800_to_1100_range (test_temporal_regressions.TemporalRegressionTests.test_weekday_study_event_uses_explicit_0800_to_1100_range)",
+          "status": "passed"
+        },
+        {
+          "test": "test_weekdays_never_include_saturday_or_sunday (test_temporal_regressions.TemporalRegressionTests.test_weekdays_never_include_saturday_or_sunday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_event_with_missing_time_boundary_is_a_marker (test_timeline_layout.TimelineLayoutTests.test_event_with_missing_time_boundary_is_a_marker)",
+          "status": "passed"
+        },
+        {
+          "test": "test_ranges_partial_boundaries_and_unscheduled_markers (test_timeline_layout.TimelineLayoutTests.test_ranges_partial_boundaries_and_unscheduled_markers)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_agent_can_create_task_with_one_time_boundary (test_timeline_layout.TimelineLayoutTests.test_task_agent_can_create_task_with_one_time_boundary)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_day_index_places_unscheduled_task_on_selected_weekday (test_timeline_layout.TimelineLayoutTests.test_task_day_index_places_unscheduled_task_on_selected_weekday)",
+          "status": "passed"
+        },
+        {
+          "test": "test_task_delete_does_not_delete_an_event (test_timeline_layout.TimelineLayoutTests.test_task_delete_does_not_delete_an_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_update_and_delete_item_use_ids_for_both_types (test_timeline_layout.TimelineLayoutTests.test_update_and_delete_item_use_ids_for_both_types)",
+          "status": "passed"
+        },
+        {
+          "test": "test_update_item_can_move_undated_marker_to_a_day (test_timeline_layout.TimelineLayoutTests.test_update_item_can_move_undated_marker_to_a_day)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chat_hides_internal_agent_trace_and_uses_chat_titles (test_ui_contract.UIContractTests.test_chat_hides_internal_agent_trace_and_uses_chat_titles)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chat_is_a_separate_right_dock_and_recent_chats_section_is_absent (test_ui_contract.UIContractTests.test_chat_is_a_separate_right_dock_and_recent_chats_section_is_absent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chat_switcher_remains_visible_with_a_single_visible_chat (test_ui_contract.UIContractTests.test_chat_switcher_remains_visible_with_a_single_visible_chat)",
+          "status": "passed"
+        },
+        {
+          "test": "test_chats_have_an_individual_accent_and_dropdown_switcher (test_ui_contract.UIContractTests.test_chats_have_an_individual_accent_and_dropdown_switcher)",
+          "status": "passed"
+        },
+        {
+          "test": "test_eight_named_color_choices_and_inline_editor_palette (test_ui_contract.UIContractTests.test_eight_named_color_choices_and_inline_editor_palette)",
+          "status": "passed"
+        },
+        {
+          "test": "test_model_picker_has_five_cost_ranked_models_and_per_request_restore (test_ui_contract.UIContractTests.test_model_picker_has_five_cost_ranked_models_and_per_request_restore)",
+          "status": "passed"
+        },
+        {
+          "test": "test_only_event_and_deadline_creation_controls_are_visible (test_ui_contract.UIContractTests.test_only_event_and_deadline_creation_controls_are_visible)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_context_menu_supports_pin_and_delete (test_ui_contract.UIContractTests.test_schedule_context_menu_supports_pin_and_delete)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_creation_button_is_above_the_schedule_list (test_ui_contract.UIContractTests.test_schedule_creation_button_is_above_the_schedule_list)",
+          "status": "passed"
+        },
+        {
+          "test": "test_schedule_period_picker_only_appears_in_creation_dialog (test_ui_contract.UIContractTests.test_schedule_period_picker_only_appears_in_creation_dialog)",
+          "status": "passed"
+        },
+        {
+          "test": "test_scrollbars_are_hidden_without_disabling_scrolling (test_ui_contract.UIContractTests.test_scrollbars_are_hidden_without_disabling_scrolling)",
+          "status": "passed"
+        },
+        {
+          "test": "test_timeline_color_filters_reflect_data_presence_and_hide_records (test_ui_contract.UIContractTests.test_timeline_color_filters_reflect_data_presence_and_hide_records)",
+          "status": "passed"
+        },
+        {
+          "test": "test_transient_llm_failure_has_a_safe_retry_control (test_ui_contract.UIContractTests.test_transient_llm_failure_has_a_safe_retry_control)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "group": "tests_with_key",
+      "tests_run": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 41,
+      "duration_seconds": 0.95,
+      "outcomes": [
+        {
+          "test": "test_compound_week_creation_adds_seven_events_atomically (test_action_scenarios.ActionScenarioTests.test_compound_week_creation_adds_seven_events_atomically)",
+          "status": "passed"
+        },
+        {
+          "test": "test_create_training_then_answer_duration_and_get_count (test_action_scenarios.ActionScenarioTests.test_create_training_then_answer_duration_and_get_count)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_color_asks_title_then_creates_named_task_without_time (test_action_scenarios.ActionScenarioTests.test_deadline_color_asks_title_then_creates_named_task_without_time)",
+          "status": "passed"
+        },
+        {
+          "test": "test_exact_title_recolor_does_not_match_description_only (test_action_scenarios.ActionScenarioTests.test_exact_title_recolor_does_not_match_description_only)",
+          "status": "passed"
+        },
+        {
+          "test": "test_recolor_related_changes_only_matching_events (test_action_scenarios.ActionScenarioTests.test_recolor_related_changes_only_matching_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_all_events_added_before_phrase_is_an_explicit_all_scope (test_adversarial_regressions.AdversarialRegressionTests.test_all_events_added_before_phrase_is_an_explicit_all_scope)",
+          "status": "passed"
+        },
+        {
+          "test": "test_assign_distinct_colors_to_all_existing_events (test_adversarial_regressions.AdversarialRegressionTests.test_assign_distinct_colors_to_all_existing_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_creation_saves_explicit_time_and_canonical_subject_title (test_adversarial_regressions.AdversarialRegressionTests.test_deadline_creation_saves_explicit_time_and_canonical_subject_title)",
+          "status": "passed"
+        },
+        {
+          "test": "test_distinct_colors_over_palette_capacity_asks_without_partial_write (test_adversarial_regressions.AdversarialRegressionTests.test_distinct_colors_over_palette_capacity_asks_without_partial_write)",
+          "status": "passed"
+        },
+        {
+          "test": "test_existing_events_scope_recolors_every_existing_event (test_adversarial_regressions.AdversarialRegressionTests.test_existing_events_scope_recolors_every_existing_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pick_seven_colors_followup_works_without_one_color_clarification (test_adversarial_regressions.AdversarialRegressionTests.test_pick_seven_colors_followup_works_without_one_color_clarification)",
+          "status": "passed"
+        },
+        {
+          "test": "test_requested_color_count_must_match_event_count (test_adversarial_regressions.AdversarialRegressionTests.test_requested_color_count_must_match_event_count)",
+          "status": "passed"
+        },
+        {
+          "test": "test_update_deadline_time_with_explicit_reference_without_pronoun (test_adversarial_regressions.AdversarialRegressionTests.test_update_deadline_time_with_explicit_reference_without_pronoun)",
+          "status": "passed"
+        },
+        {
+          "test": "test_structured_tool_constructors_have_only_supported_arguments (test_agent_tool_wiring.AgentToolWiringTests.test_structured_tool_constructors_have_only_supported_arguments)",
+          "status": "passed"
+        },
+        {
+          "test": "test_tool_harness_trace_contains_work_order_and_function_call (test_agent_tool_wiring.AgentToolWiringTests.test_tool_harness_trace_contains_work_order_and_function_call)",
+          "status": "passed"
+        },
+        {
+          "test": "test_trace_redacts_raw_cloud_api_key_even_inside_error_text (test_agent_tool_wiring.AgentToolWiringTests.test_trace_redacts_raw_cloud_api_key_even_inside_error_text)",
+          "status": "passed"
+        },
+        {
+          "test": "test_trace_redacts_secrets_and_keeps_operational_details (test_agent_tool_wiring.AgentToolWiringTests.test_trace_redacts_secrets_and_keeps_operational_details)",
+          "status": "passed"
+        },
+        {
+          "test": "test_catalog_covers_required_risk_areas (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_catalog_covers_required_risk_areas)",
+          "status": "passed"
+        },
+        {
+          "test": "test_catalog_has_many_long_chains (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_catalog_has_many_long_chains)",
+          "status": "passed"
+        },
+        {
+          "test": "test_color_assertion_checks_real_snapshot (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_color_assertion_checks_real_snapshot)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_check_can_verify_exact_weekday_and_clock (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_deadline_check_can_verify_exact_weekday_and_clock)",
+          "status": "passed"
+        },
+        {
+          "test": "test_deadline_creation_can_assert_that_time_was_not_guessed (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_deadline_creation_can_assert_that_time_was_not_guessed)",
+          "status": "passed"
+        },
+        {
+          "test": "test_every_live_scenario_fixture_builds_in_an_isolated_schedule_database (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_every_live_scenario_fixture_builds_in_an_isolated_schedule_database)",
+          "status": "passed"
+        },
+        {
+          "test": "test_exact_title_scenario_has_a_real_non_matching_control (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_exact_title_scenario_has_a_real_non_matching_control)",
+          "status": "passed"
+        },
+        {
+          "test": "test_response_assertions_are_case_insensitive (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_response_assertions_are_case_insensitive)",
+          "status": "passed"
+        },
+        {
+          "test": "test_trace_summary_reads_raw_tool_arguments_and_live_success (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_trace_summary_reads_raw_tool_arguments_and_live_success)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unchanged_assertion_catches_any_side_effect (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_unchanged_assertion_catches_any_side_effect)",
+          "status": "passed"
+        },
+        {
+          "test": "test_unchanged_type_assertion_catches_deadline_side_effects (test_live_suite_catalog.LiveAdversarialSuiteCatalogTests.test_unchanged_type_assertion_catches_deadline_side_effects)",
+          "status": "passed"
+        },
+        {
+          "test": "test_compound_paraphrases_and_no_partial_write (test_prompt_sequence.SecretaryPromptSequenceTests.test_compound_paraphrases_and_no_partial_write)",
+          "status": "passed"
+        },
+        {
+          "test": "test_early_morning_preference_and_followup (test_prompt_sequence.SecretaryPromptSequenceTests.test_early_morning_preference_and_followup)",
+          "status": "passed"
+        },
+        {
+          "test": "test_incomplete_compound_is_not_reduced_to_one_intent (test_prompt_sequence.SecretaryPromptSequenceTests.test_incomplete_compound_is_not_reduced_to_one_intent)",
+          "status": "passed"
+        },
+        {
+          "test": "test_mixed_batch_validation_is_atomic (test_prompt_sequence.SecretaryPromptSequenceTests.test_mixed_batch_validation_is_atomic)",
+          "status": "passed"
+        },
+        {
+          "test": "test_supplied_12_prompts_in_one_chat (test_prompt_sequence.SecretaryPromptSequenceTests.test_supplied_12_prompts_in_one_chat)",
+          "status": "passed"
+        },
+        {
+          "test": "test_timed_deadline_does_not_block_unrelated_events (test_prompt_sequence.SecretaryPromptSequenceTests.test_timed_deadline_does_not_block_unrelated_events)",
+          "status": "passed"
+        },
+        {
+          "test": "test_typed_delete_rejects_deadline_id (test_prompt_sequence.SecretaryPromptSequenceTests.test_typed_delete_rejects_deadline_id)",
+          "status": "passed"
+        },
+        {
+          "test": "test_conflicting_move_does_not_partially_modify_event (test_scenarios.WeeklyScheduleScenarioTests.test_conflicting_move_does_not_partially_modify_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_day_only_move_keeps_original_clock_and_duration (test_scenarios.WeeklyScheduleScenarioTests.test_day_only_move_keeps_original_clock_and_duration)",
+          "status": "passed"
+        },
+        {
+          "test": "test_duplicate_titles_require_user_disambiguation (test_scenarios.WeeklyScheduleScenarioTests.test_duplicate_titles_require_user_disambiguation)",
+          "status": "passed"
+        },
+        {
+          "test": "test_manual_repetitorstvo_move_asks_for_clock_time_then_resumes_same_event (test_scenarios.WeeklyScheduleScenarioTests.test_manual_repetitorstvo_move_asks_for_clock_time_then_resumes_same_event)",
+          "status": "passed"
+        },
+        {
+          "test": "test_pending_event_move_has_priority_over_task_update (test_scenarios.WeeklyScheduleScenarioTests.test_pending_event_move_has_priority_over_task_update)",
+          "status": "passed"
+        },
+        {
+          "test": "test_structured_trace_records_route_entity_and_agent_calls (test_scenarios.WeeklyScheduleScenarioTests.test_structured_trace_records_route_entity_and_agent_calls)",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "failed_tests": []
+}

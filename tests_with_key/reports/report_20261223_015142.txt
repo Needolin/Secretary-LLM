@@ -1,0 +1,13 @@
+SECRETARY-LLM — LOCAL TEST REPORT
+Started: 2026-12-23T01:51:33+03:00
+
+Total: 291 | Passed: 291 | Failed: 0 | Errors: 0 | Skipped: 0
+Duration: 8.04 sec
+
+[existing_project_tests] 250 run, 250 passed, 0 failed, 0 errors, 0 skipped
+
+[tests_with_key] 41 run, 41 passed, 0 failed, 0 errors, 0 skipped
+
+
+Scenario catalog: C:\Users\Hollow\Desktop\Secretary-LLM\tests_with_key\scenarios.json
+Agent trace (when running the web app): C:\Users\Hollow\Desktop\Secretary-LLM\logs\agent_trace.jsonl

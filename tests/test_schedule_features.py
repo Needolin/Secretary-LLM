@@ -34,29 +34,30 @@ class ScheduleFeaturesTests(unittest.TestCase):
         unpinned = database.toggle_schedule_pin(schedule["id"])
         self.assertFalse(unpinned["pinned"])
 
-    def test_events_and_deadlines_keep_custom_neon_colors(self) -> None:
+    def test_events_and_deadlines_use_the_neon_palette(self) -> None:
         schedule = database.create_schedule("Личное", "Week")
         event = database.add_event(schedule["id"], {
             "title": "Тренировка",
             "day_index": 1,
             "start_time_in_minutes": 1440 + 600,
             "end_time_in_minutes": 1440 + 660,
-            "color": "#12e8ff",
+            "color": "#38BDF8",
         })
         deadline = database.create_task(schedule["id"], {
             "title": "Сдать проект",
-            "deadline": "2026-11-15",
-            "color": "#ff32c8",
+            "deadline": "2026-12-15",
+            "color": "#F472B6",
         })
-        self.assertEqual(event["color"], "#12e8ff")
-        self.assertEqual(deadline["color"], "#ff32c8")
+        self.assertEqual(event["color"], "#38BDF8")
+        self.assertEqual(deadline["color"], "#F472B6")
+        self.assertEqual(len(database.BASE_COLOR_PALETTE), 8)
 
-    def test_invalid_color_is_rejected(self) -> None:
+    def test_custom_hex_color_is_rejected(self) -> None:
         schedule = database.create_schedule("Личное", "Day")
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "неоновой палитры"):
             database.add_event(schedule["id"], {
-                "title": "Некорректный цвет",
-                "color": "rgb(1,2,3)",
+                "title": "Пользовательский цвет",
+                "color": "#12E8FF",
             })
 
 

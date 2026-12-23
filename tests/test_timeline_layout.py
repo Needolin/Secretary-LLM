@@ -24,6 +24,7 @@ def load_build_rows():
     namespace = {
         "Any": Any,
         "date": date,
+        "database": database,
         "MINUTES_PER_DAY": 1440,
         "WEEKDAYS": [
             "Понедельник", "Вторник", "Среда", "Четверг",
