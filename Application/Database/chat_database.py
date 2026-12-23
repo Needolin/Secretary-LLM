@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import copy
 import json
+import re
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -98,7 +100,40 @@ def load_chats(schedule_id: int | None = None) -> list[dict[str, Any]]:
 
 def get_chat(chat_id: int) -> dict[str, Any]:
     with _LOCK:
-        return dict(_find_chat(_load_unlocked(), chat_id))
+        return copy.deepcopy(_find_chat(_load_unlocked(), chat_id))
+
+
+def set_chat_undo(chat_id: int, undo_data: dict[str, Any]) -> None:
+    if not isinstance(undo_data, dict):
+        raise ValueError("Данные отмены должны быть объектом.")
+    with _LOCK:
+        chats = _load_unlocked()
+        chat = _find_chat(chats, chat_id)
+        chat["undo"] = copy.deepcopy(undo_data)
+        chat["updated_at"] = _now()
+        _save_unlocked(chats)
+
+
+def clear_chat_undo(chat_id: int) -> None:
+    with _LOCK:
+        chats = _load_unlocked()
+        chat = _find_chat(chats, chat_id)
+        chat.pop("undo", None)
+        chat["updated_at"] = _now()
+        _save_unlocked(chats)
+
+
+def clear_schedule_undos(schedule_id: int) -> None:
+    wanted = _normalise_id(schedule_id)
+    with _LOCK:
+        chats = _load_unlocked()
+        changed = False
+        for chat in chats:
+            if int(chat.get("schedule_id", 0)) == wanted and "undo" in chat:
+                chat.pop("undo", None)
+                changed = True
+        if changed:
+            _save_unlocked(chats)
 
 
 def create_chat(schedule_id: int, title: str = "Новый чат") -> dict[str, Any]:
@@ -145,6 +180,39 @@ def toggle_chat_pin(chat_id: int) -> dict[str, Any]:
         return dict(chat)
 
 
+
+def is_retryable_turn(messages: Any, command: str) -> bool:
+    """Return True only when the latest user command is followed by a retryable assistant error."""
+    if not isinstance(messages, list):
+        return False
+    wanted = str(command or "").strip()
+    if not wanted:
+        return False
+
+    last_user_index = next(
+        (index for index in range(len(messages) - 1, -1, -1)
+         if isinstance(messages[index], dict) and messages[index].get("role") == "user"),
+        None,
+    )
+    last_assistant_index = next(
+        (index for index in range(len(messages) - 1, -1, -1)
+         if isinstance(messages[index], dict) and messages[index].get("role") == "assistant"),
+        None,
+    )
+    if last_user_index is None or last_assistant_index is None:
+        return False
+    if last_assistant_index <= last_user_index:
+        return False
+
+    last_user = messages[last_user_index]
+    last_assistant = messages[last_assistant_index]
+    metadata = last_assistant.get("metadata")
+    return (
+        str(last_user.get("content", "")).strip() == wanted
+        and isinstance(metadata, dict)
+        and metadata.get("retryable") is True
+    )
+
 def add_chat_message(
     chat_id: int,
     role: str,
@@ -172,14 +240,21 @@ def add_chat_message(
         if metadata:
             safe_metadata = {
                 key: metadata[key]
-                for key in ("status", "intent", "agents_called")
+                for key in (
+                    "status", "intent", "agents_called", "rollback_version_id",
+                    "schedule_version_id", "version_label", "restored_from_version_id", "retryable",
+                )
                 if key in metadata
             }
             message["metadata"] = safe_metadata
 
         messages.append(message)
         if role == "user" and chat.get("title") == "Новый чат":
-            chat["title"] = text[:48] + ("…" if len(text) > 48 else "")
+            title_source = re.sub(r"\s+", " ", text).strip().rstrip(".,!?;:")
+            if len(title_source) > 32:
+                cutoff = title_source.rfind(" ", 0, 32)
+                title_source = title_source[:cutoff if cutoff > 14 else 32].rstrip(" .,!?;:") + "…"
+            chat["title"] = title_source[:1].upper() + title_source[1:] if title_source else "Новый чат"
         chat["updated_at"] = message["created_at"]
         _save_unlocked(chats)
         return dict(message)

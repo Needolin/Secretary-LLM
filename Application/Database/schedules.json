@@ -1,59 +1,69 @@
 [
   {
-    "id": 4,
-    "name": "МИФИ 11 неделя",
+    "id": 1,
+    "name": "МИФИ Зачётная Неделя",
     "period": "Week",
     "pinned": false,
     "events": [
       {
-        "id": 1,
+        "id": 2,
         "type": "event",
-        "title": "Сдать Дот",
-        "description": "",
-        "color": "#380dd3",
-        "day_index": 1,
-        "start_time_in_minutes": 2520,
-        "end_time_in_minutes": 2580
+        "title": "Тренировка",
+        "description": "Повторяется каждую неделю",
+        "color": "#38BDF8",
+        "day_index": 0,
+        "start_time_in_minutes": 420,
+        "end_time_in_minutes": 720
       },
       {
-        "id": 2,
+        "id": 3,
+        "type": "event",
+        "title": "Тренировка",
+        "description": "Повторяется каждую неделю",
+        "color": "#FB923C",
+        "day_index": 2,
+        "start_time_in_minutes": 3300,
+        "end_time_in_minutes": 3600
+      },
+      {
+        "id": 1,
         "type": "task",
-        "title": "Сдача презентации",
+        "title": "проектной практике",
         "description": "",
-        "deadline": "2026-11-09",
+        "deadline": "2026-12-23",
         "priority": "medium",
         "status": "pending",
-        "color": "#ff4fd8"
+        "color": "#A78BFA",
+        "start_time_in_minutes": 4035,
+        "day_index": 2
+      },
+      {
+        "id": 4,
+        "type": "event",
+        "title": "Тренировка",
+        "description": "Повторяется каждую неделю",
+        "color": "#38BDF8",
+        "day_index": 4,
+        "start_time_in_minutes": 6180,
+        "end_time_in_minutes": 6480
+      },
+      {
+        "id": 5,
+        "type": "event",
+        "title": "Очень Важные Дела",
+        "description": "",
+        "color": "#FB7185",
+        "day_index": 6,
+        "start_time_in_minutes": 9000,
+        "end_time_in_minutes": 9930
       }
     ]
   },
   {
-    "id": 5,
-    "name": "Защита",
-    "period": "Day",
+    "id": 2,
+    "name": "МИФИ Доп неделя",
+    "period": "Week",
     "pinned": false,
-    "events": [
-      {
-        "id": 2,
-        "type": "task",
-        "title": "защита проекта",
-        "description": "",
-        "deadline": null,
-        "priority": "medium",
-        "status": "pending",
-        "color": "#ff4fd8",
-        "start_time_in_minutes": 1175
-      },
-      {
-        "id": 3,
-        "type": "task",
-        "title": "соединить ветки",
-        "description": "",
-        "deadline": "2026-11-10",
-        "priority": "medium",
-        "status": "pending",
-        "color": "#ff4fd8"
-      }
-    ]
+    "events": []
   }
 ]

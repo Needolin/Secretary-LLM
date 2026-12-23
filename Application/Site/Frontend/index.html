@@ -42,7 +42,26 @@
         </section>
 
         <div class="sidebar-bottom">
-            <div class="connection"><i></i><span>GPT-5 Mini · Cloud.ru</span></div>
+            <div class="model-picker" id="model-picker">
+                <button class="model-picker-trigger" id="model-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="model-picker-glyph" id="model-picker-glyph">{{ selected_model.glyph }}</span>
+                    <span class="model-picker-copy"><small>МОДЕЛЬ · CLOUD.RU</small><strong id="model-picker-current">{{ selected_model.name }}</strong></span>
+                    <span class="model-picker-chevron">⌃</span>
+                </button>
+                <div class="model-picker-menu" id="model-picker-menu" role="listbox" aria-label="Выбор языковой модели" hidden>
+                    <div class="model-picker-heading">ВЫБЕРИ МОДЕЛЬ <small>Цена за 1 млн токенов, включая НДС</small></div>
+                    <div class="model-quality-scale" aria-label="От самой простой к самой мощной"></div>
+                    {% for model in model_options %}
+                    <button class="model-picker-option {% if model.id == selected_model_id %}active{% endif %}" type="button" role="option" aria-selected="{{ 'true' if model.id == selected_model_id else 'false' }}" data-model-id="{{ model.id }}" data-model-name="{{ model.name }}" data-model-glyph="{{ model.glyph }}" data-model-quality="{{ model.quality }}">
+                        <span class="model-option-glyph provider-{{ model.provider|lower }}" style="--model-quality: {{ model.quality }}">{{ model.glyph }}</span>
+                        <span class="model-option-copy"><strong>{{ model.name }}</strong><small>Ввод {{ model.input_price }} · ответ {{ model.output_price }}</small><small class="model-option-tier">{{ model.tier }}</small></span>
+                        {% if model.id == selected_model_id %}<span class="model-option-check">✓</span>{% endif %}
+                    </button>
+                    {% endfor %}
+                    <p class="model-picker-note">Условные уровни от базовой модели до крупной Preview. Фактическое качество определяется benchmark. Цены и доступ могут меняться.</p>
+                    <small class="model-picker-status" id="model-picker-status" role="status"></small>
+                </div>
+            </div>
             <button class="theme-toggle" type="button" data-theme-toggle><span class="theme-icon">◐</span><span class="theme-label">Тёмная тема</span></button>
         </div>
     </aside>
@@ -53,13 +72,13 @@
                 <div>
                     <p class="eyebrow">ПЛАНИРОВАНИЕ И ФОКУС</p>
                     <h1>{{ selected.name if selected else 'Моё пространство' }}</h1>
-                    {% if selected %}<p class="muted">{{ period_labels.get(schedule_period, schedule_period) }} · {{ event_count }} событий · {{ deadline_count }} дедлайнов</p>
+                    {% if selected %}<p class="muted" id="schedule-summary">{{ period_labels.get(schedule_period, schedule_period) }} · {{ event_count }} событий · {{ deadline_count }} дедлайнов</p>
                     {% else %}<p class="muted">Создай расписание, чтобы начать планировать.</p>{% endif %}
                 </div>
                 {% if selected %}
                 <div class="quick-actions">
-                    <button class="button-secondary" type="button" data-open-dialog="event-dialog"><span class="neon-line-preview"></span> Событие</button>
-                    <button class="button-primary" type="button" data-open-dialog="deadline-dialog"><span class="neon-cross-preview">×</span> Дедлайн</button>
+                    <button class="button-secondary" type="button" data-open-dialog="event-dialog"><span class="event-line-preview"></span> Событие</button>
+                    <button class="button-primary" type="button" data-open-dialog="deadline-dialog"><span class="deadline-cross-preview">×</span> Дедлайн</button>
                 </div>
                 {% endif %}
             </header>
@@ -71,13 +90,22 @@
             {% if selected %}
             <section class="schedule-overview">
                 <div class="schedule-section-head">
-                    <div><p class="eyebrow">ОБЗОР ВРЕМЕНИ</p><h2>Таймлайн</h2><p class="muted">События отображаются неоновыми линиями, дедлайны — крестиками. Нажми на маркер, чтобы изменить запись.</p></div>
+                    <div><p class="eyebrow">ОБЗОР ВРЕМЕНИ</p><h2>Таймлайн</h2><p class="muted">События показаны тонкими отрезками с засечками по краям, дедлайны — крестиками. Нажми на запись, чтобы изменить её.</p></div>
                     <div class="period-lock"><span class="lock-icon">⌑</span>{{ period_labels.get(schedule_period, schedule_period) }} · фиксированный формат</div>
                 </div>
                 <div class="stats-grid">
-                    <div class="stat-card"><span class="stat-symbol event-symbol">━</span><div><strong>{{ event_count }}</strong><small>Событий</small></div></div>
-                    <div class="stat-card"><span class="stat-symbol deadline-symbol">×</span><div><strong>{{ deadline_count }}</strong><small>Дедлайнов</small></div></div>
-                    <div class="stat-card"><span class="stat-symbol total-symbol">◎</span><div><strong>{{ total_count }}</strong><small>Всего записей</small></div></div>
+                    <div class="stat-card"><span class="stat-symbol event-symbol">━</span><div><strong id="event-count">{{ event_count }}</strong><small>Событий</small></div></div>
+                    <div class="stat-card"><span class="stat-symbol deadline-symbol">×</span><div><strong id="deadline-count">{{ deadline_count }}</strong><small>Дедлайнов</small></div></div>
+                    <div class="stat-card"><span class="stat-symbol total-symbol">◎</span><div><strong id="total-count">{{ total_count }}</strong><small>Всего записей</small></div></div>
+                </div>
+                <div class="timeline-color-filters" id="timeline-color-filters" aria-label="Фильтр записей по цвету">
+                    <span class="timeline-color-filters-label">ЦВЕТА</span>
+                    <button class="timeline-filter-all active" type="button" data-color-filter-all aria-pressed="true">Все</button>
+                    {% for color in color_palette %}
+                    <button class="timeline-color-filter active" type="button" data-color-filter="{{ color.value }}" style="--filter-color: {{ color.value }}" aria-pressed="true" title="Скрыть {{ color.name|lower }}">
+                        <i style="--swatch: {{ color.value }}"></i><span>{{ color.name }}</span>
+                    </button>
+                    {% endfor %}
                 </div>
                 <div class="timeline panel" id="timeline" data-schedule-id="{{ selected.id }}" data-schedule-period="{{ schedule_period }}" data-view-period="{{ schedule_period }}">
                     <div class="timeline-header"><div class="timeline-label-spacer"></div><div class="scale"><span style="left:25%">06:00</span><span style="left:50%">12:00</span><span style="left:75%">18:00</span><span style="left:91.667%">22:00</span></div></div>
@@ -119,33 +147,67 @@
         </main>
 
         <aside class="chat-dock">
-            <section class="chat-panel">
+            <section class="chat-panel" style="--chat-accent: {{ selected_chat_accent }}">
                 <header class="chat-panel-head">
-                    <div class="chat-title-wrap"><div><p class="eyebrow">AI-АССИСТЕНТ</p><h2>Секретарь</h2><small>{% if selected %}Работаю с расписанием «{{ selected.name }}»{% else %}Сначала выбери расписание{% endif %}</small></div></div>
+                    <div class="chat-title-wrap">
+                        <span class="chat-mark">{{ (selected_chat.title[:1] if selected_chat else '✦')|upper }}</span>
+                        <div class="chat-title-copy">
+                            <p class="eyebrow">ВАШ ДИАЛОГ</p>
+                            <h2 id="chat-title">{{ selected_chat.title if selected_chat else 'Секретарь' }}</h2>
+                            <small>{% if selected %}{{ selected.name }}{% else %}Сначала выбери расписание{% endif %}</small>
+                        </div>
+                    </div>
                     {% if selected %}
                     <div class="chat-head-actions">
-                        {% if selected_chat %}<form action="{{ url_for('delete_chat_form', chat_id=selected_chat.id) }}" method="post" onsubmit="return confirm('Удалить этот диалог и всю его историю?');"><button class="icon-button chat-delete-button" type="submit" title="Удалить диалог">×</button></form>{% endif %}
-                        <form action="{{ url_for('create_chat_form') }}" method="post"><input type="hidden" name="schedule_id" value="{{ selected.id }}"><button class="icon-button" type="submit" title="Новый диалог">＋</button></form>
+                        {% if selected_chat %}<form action="{{ url_for('delete_chat_form', chat_id=selected_chat.id) }}" method="post" onsubmit="return confirm('Удалить этот диалог и всю его историю?');"><button class="icon-button chat-delete-button" type="submit" title="Удалить диалог" aria-label="Удалить диалог">×</button></form>{% endif %}
+                        <form action="{{ url_for('create_chat_form') }}" method="post"><input type="hidden" name="schedule_id" value="{{ selected.id }}"><button class="icon-button" type="submit" title="Новый диалог" aria-label="Новый диалог">＋</button></form>
                     </div>
                     {% endif %}
                 </header>
                 {% if selected %}
-                    {% if chats|length > 1 %}
-                    <div class="chat-switcher"><label for="chat-select">ДИАЛОГ</label><select id="chat-select" aria-label="Выбрать диалог">{% for chat in chats %}<option value="{{ chat.id }}" {% if selected_chat and chat.id == selected_chat.id %}selected{% endif %}>{{ chat.title }}</option>{% endfor %}</select></div>
-                    {% endif %}
+                    <nav class="chat-switcher" aria-label="Выбор диалога">
+                        <span class="chat-switcher-label">ДИАЛОГИ</span>
+                        <div class="chat-dropdown" id="chat-dropdown">
+                            <button class="chat-dropdown-trigger" id="chat-dropdown-trigger" type="button"
+                                    aria-haspopup="true" aria-expanded="false">
+                                <span class="chat-dropdown-icon" style="--chat-option-accent: {{ selected_chat.accent_color if selected_chat else selected_chat_accent }}">✦</span>
+                                <span class="chat-dropdown-current">{{ selected_chat.title if selected_chat else 'Выбрать диалог' }}</span>
+                                <span class="chat-dropdown-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                            <div class="chat-dropdown-menu" id="chat-dropdown-menu" hidden>
+                                {% for chat in chats %}
+                                <a class="chat-dropdown-option {% if selected_chat and chat.id == selected_chat.id %}active{% endif %}"
+                                   href="{{ url_for('index', schedule_id=selected.id, chat_id=chat.id) }}"
+                                   style="--chat-option-accent: {{ chat.accent_color }}"
+                                   title="{{ chat.title }}" {% if selected_chat and chat.id == selected_chat.id %}aria-current="page"{% endif %}>
+                                    <span class="chat-dropdown-icon">✦</span>
+                                    <span class="chat-dropdown-option-title">{{ chat.title }}</span>
+                                    {% if selected_chat and chat.id == selected_chat.id %}<span class="chat-dropdown-check">✓</span>{% endif %}
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </nav>
                     {% if selected_chat %}
                     <div class="chat-messages" id="chat-messages" aria-live="polite">
                         {% if chat_messages %}{% for message in chat_messages %}
-                        <article class="message-row {{ message.role }}">{% if message.role == 'assistant' %}<span class="message-avatar">✦</span>{% endif %}<div class="message-content-wrap"><div class="message-meta"><strong>{% if message.role == 'user' %}Вы{% else %}Секретарь{% endif %}</strong><time>{{ message.created_at[11:16] if message.created_at else '' }}</time></div><div class="message-bubble">{{ message.content }}</div>{% if message.metadata and message.metadata.agents_called %}<div class="agent-trace">Агенты: {% for agent in message.metadata.agents_called %}<span>{{ agent }}</span>{% endfor %}</div>{% endif %}</div>{% if message.role == 'user' %}<span class="message-avatar user-avatar">Я</span>{% endif %}</article>
+                        {% if message.role == 'system' %}
+                        <div class="chat-system-note">{{ message.content }}</div>
+                        {% else %}
+                        <article class="message-row {{ message.role }}">{% if message.role == 'assistant' %}<span class="message-avatar">✦</span>{% endif %}<div class="message-content-wrap"><div class="message-meta"><strong>{% if message.role == 'user' %}Вы{% else %}Секретарь{% endif %}</strong><time>{{ message.created_at[11:16] if message.created_at else '' }}</time></div><div class="message-bubble">{{ message.content }}</div></div>{% if message.role == 'user' %}<span class="message-avatar user-avatar">Я</span>{% endif %}</article>
+                        {% if message.role == 'assistant' and message.metadata and message.metadata.rollback_version_id %}
+                        <div class="message-version-actions"><button class="version-restore-button" type="button" data-version-id="{{ message.metadata.rollback_version_id }}" data-schedule-id="{{ selected.id }}" data-chat-id="{{ selected_chat.id }}" data-restore-url="{{ url_for('api_restore_schedule_version', schedule_id=selected.id, version_id=message.metadata.rollback_version_id) }}">↶ Вернуться к версии до запроса</button><small>Сохранённая версия №{{ message.metadata.rollback_version_id }}</small></div>
+                        {% endif %}
+                        {% endif %}
                         {% endfor %}{% else %}
                         <div class="chat-welcome"><span class="welcome-orb">✦</span><strong>С чего начнём?</strong><p>Напиши обычным языком, что нужно добавить, изменить или проверить.</p><div class="suggestions"><button type="button" data-prompt="Покажи моё расписание">Моё расписание</button><button type="button" data-prompt="Проверь мою загруженность">Загруженность</button></div></div>
                         {% endif %}
                     </div>
-                    <form action="{{ url_for('chat_message_form', chat_id=selected_chat.id) }}" method="post" class="chat-composer">
+                    <form action="{{ url_for('chat_message_form', chat_id=selected_chat.id) }}" method="post" class="chat-composer" data-api-url="{{ url_for('chat_message_api', chat_id=selected_chat.id) }}">
                         <textarea name="command" required maxlength="2000" rows="1" placeholder="Напиши Секретарю…"></textarea>
                         <button class="button-primary send-button" type="submit" aria-label="Отправить">↗</button>
                     </form>
-                    <div class="chat-footnote"><span class="status-dot"></span> GPT-5 Mini · Cloud.ru <span>Enter — отправить</span></div>
+                    <div class="chat-footnote"><span class="status-dot"></span> Помощник · <span id="chat-model-name">{{ selected_model.name }}</span><span>Enter — отправить</span></div>
                     {% else %}
                     <div class="chat-empty"><span class="welcome-orb">✦</span><strong>Начни диалог</strong><small>История будет сохранена внутри выбранного расписания.</small><form action="{{ url_for('create_chat_form') }}" method="post"><input type="hidden" name="schedule_id" value="{{ selected.id }}"><button class="button-primary" type="submit">＋ Новый диалог</button></form></div>
                     {% endif %}
@@ -166,7 +228,17 @@
         <label>Описание<input name="description" maxlength="500" placeholder="Необязательно"></label>
         {% if schedule_period != 'Day' %}<label>{% if schedule_period == 'Week' %}День недели{% else %}День периода{% endif %}<select name="day_index">{% for option in day_options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}</select></label>{% else %}<input type="hidden" name="day_index" value="0">{% endif %}
         <div class="field-row"><label>Начало<input type="time" name="start_time" value="10:00" required></label><label>Окончание<input type="time" name="end_time" value="11:00" required></label></div>
-        <label>Неоновый цвет <span class="color-control"><input type="color" name="color" value="#4df6d2"><small>Выбери собственный цвет события</small></span></label>
+        <div class="event-color-picker" data-color-picker data-event-color-picker>
+            <span class="event-color-picker-label">Цвет события</span>
+            <input type="hidden" name="color" value="{{ default_event_color }}">
+            <div class="event-color-options" role="group" aria-label="Цвет события">
+                {% for color in color_palette %}
+                <button type="button" class="event-color-chip {% if color.value == default_event_color %}selected{% endif %}" data-value="{{ color.value }}" data-name="{{ color.name }}" aria-pressed="{{ 'true' if color.value == default_event_color else 'false' }}">
+                    <i style="--swatch: {{ color.value }}"></i><span>{{ color.name }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
         <div class="modal-actions"><button type="button" class="button-secondary" data-close-dialog>Отмена</button><button type="submit" class="button-primary">Добавить событие</button></div>
     </form>
 </dialog>
@@ -177,7 +249,17 @@
         <label>Название<input name="title" maxlength="160" required placeholder="Например, Сдать лабораторную"></label>
         <label>Описание<input name="description" maxlength="500" placeholder="Необязательно"></label>
         <label>Дата дедлайна<input type="date" name="deadline" required></label>
-        <label>Неоновый цвет <span class="color-control"><input type="color" name="color" value="#ff4fd8"><small>Цвет крестика можно изменить позже</small></span></label>
+        <div class="event-color-picker" data-color-picker data-event-color-picker>
+            <span class="event-color-picker-label">Цвет дедлайна</span>
+            <input type="hidden" name="color" value="{{ default_deadline_color }}">
+            <div class="event-color-options" role="group" aria-label="Цвет дедлайна">
+                {% for color in color_palette %}
+                <button type="button" class="event-color-chip {% if color.value == default_deadline_color %}selected{% endif %}" data-value="{{ color.value }}" data-name="{{ color.name }}" aria-pressed="{{ 'true' if color.value == default_deadline_color else 'false' }}">
+                    <i style="--swatch: {{ color.value }}"></i><span>{{ color.name }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
         <div class="modal-actions"><button type="button" class="button-secondary" data-close-dialog>Отмена</button><button type="submit" class="button-primary">Добавить дедлайн</button></div>
     </form>
 </dialog>
@@ -211,7 +293,85 @@
     const scheduleId = Number(timeline.dataset.scheduleId);
     const schedulePeriod = timeline.dataset.schedulePeriod || "Week";
     const dayCount = ({ Day: 1, Week: 7, Month: 28 })[schedulePeriod] || 7;
-    const tracks = [...timeline.querySelectorAll(".row-track")];
+    const timelineRows = timeline.querySelector(".timeline-rows");
+    const colorFilterBar = document.getElementById("timeline-color-filters");
+    const colorFilterStorageKey = `secretary.hiddenTimelineColors:${scheduleId}`;
+    const normalizeFilterColor = (value) => String(value || "").trim().toUpperCase();
+    const loadHiddenTimelineColors = () => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(colorFilterStorageKey) || "[]");
+            return new Set(Array.isArray(saved) ? saved.map(normalizeFilterColor).filter(Boolean) : []);
+        } catch (_) {
+            return new Set();
+        }
+    };
+    const hiddenTimelineColors = loadHiddenTimelineColors();
+    const saveHiddenTimelineColors = () => {
+        try {
+            localStorage.setItem(colorFilterStorageKey, JSON.stringify([...hiddenTimelineColors]));
+        } catch (_) {
+            // Фильтр остаётся рабочим до перезагрузки даже при недоступном localStorage.
+        }
+    };
+    const applyColorFilters = () => {
+        const colorCounts = new Map();
+        timeline.querySelectorAll(".timeline-item").forEach((item) => {
+            const color = normalizeFilterColor(item.dataset.color);
+            if (color) colorCounts.set(color, (colorCounts.get(color) || 0) + 1);
+            item.hidden = hiddenTimelineColors.has(color);
+        });
+        if (colorFilterBar) {
+            colorFilterBar.querySelectorAll("[data-color-filter]").forEach((button) => {
+                const color = normalizeFilterColor(button.dataset.colorFilter);
+                const count = colorCounts.get(color) || 0;
+                const hasRecords = count > 0;
+                const isHidden = hiddenTimelineColors.has(color);
+                const colorName = button.querySelector("span")?.textContent?.trim() || color;
+
+                button.classList.toggle("has-records", hasRecords);
+                button.classList.toggle("no-records", !hasRecords);
+                button.classList.toggle("active", !isHidden);
+                button.classList.toggle("is-hidden", isHidden);
+                button.disabled = !hasRecords;
+                button.setAttribute("aria-disabled", String(!hasRecords));
+                button.setAttribute("aria-pressed", String(!isHidden));
+                button.setAttribute(
+                    "aria-label",
+                    hasRecords
+                        ? `${isHidden ? "Показать" : "Скрыть"} ${colorName.toLowerCase()}: ${count} ${count === 1 ? "запись" : "записей"}`
+                        : `${colorName}: пока нет событий или дедлайнов`
+                );
+                button.title = hasRecords
+                    ? `${isHidden ? "Показать" : "Скрыть"} ${colorName.toLowerCase()} · ${count} ${count === 1 ? "запись" : "записей"}`
+                    : `${colorName}: пока нет событий или дедлайнов`;
+            });
+            const allVisible = hiddenTimelineColors.size === 0;
+            const allButton = colorFilterBar.querySelector("[data-color-filter-all]");
+            if (allButton) {
+                allButton.classList.toggle("active", allVisible);
+                allButton.setAttribute("aria-pressed", String(allVisible));
+            }
+        }
+    };
+    if (colorFilterBar) {
+        colorFilterBar.querySelectorAll("[data-color-filter]").forEach((button) => {
+            button.addEventListener("click", () => {
+                if (button.disabled) return;
+                const color = normalizeFilterColor(button.dataset.colorFilter);
+                if (!color) return;
+                if (hiddenTimelineColors.has(color)) hiddenTimelineColors.delete(color);
+                else hiddenTimelineColors.add(color);
+                saveHiddenTimelineColors();
+                applyColorFilters();
+            });
+        });
+        colorFilterBar.querySelector("[data-color-filter-all]")?.addEventListener("click", () => {
+            hiddenTimelineColors.clear();
+            saveHiddenTimelineColors();
+            applyColorFilters();
+        });
+    }
+    applyColorFilters();
     const dayNames = schedulePeriod === "Day"
         ? ["Сегодня"]
         : schedulePeriod === "Week"
@@ -362,10 +522,12 @@
         placeFloating(tooltip, event.clientX, event.clientY);
     }
 
-    tracks.forEach((track) => {
-        track.addEventListener("pointermove", (event) => updateTooltip(itemsAtPointer(track, event), event));
-        track.addEventListener("pointerleave", () => { if (!dragState) hideTooltip(); });
+    timelineRows.addEventListener("pointermove", (event) => {
+        const track = event.target.closest?.(".row-track");
+        if (track) updateTooltip(itemsAtPointer(track, event), event);
+        else hideTooltip();
     });
+    timelineRows.addEventListener("pointerleave", () => { if (!dragState) hideTooltip(); });
 
     function rowIndexForItem(item) {
         const row = item.closest(".timeline-row");
@@ -491,77 +653,164 @@
         return result.item;
     }
 
+    function renderTimelineRows(rows, period) {
+        timelineRows.replaceChildren();
+        rows.forEach((row) => {
+            const rowElement = document.createElement("div");
+            rowElement.className = `timeline-row${period === "Month" ? " month-row" : ""}`;
+            rowElement.dataset.rowIndex = String(row.index);
+
+            const label = document.createElement("span");
+            label.className = "row-label";
+            const full = document.createElement("span");
+            full.className = "row-label-full";
+            full.textContent = row.label;
+            const short = document.createElement("span");
+            short.className = "row-label-short";
+            short.textContent = row.short_label;
+            label.append(full, short);
+
+            const track = document.createElement("div");
+            track.className = "row-track";
+            track.setAttribute("aria-label", row.label);
+            const line = document.createElement("span");
+            line.className = "track-line";
+            track.append(line);
+
+            row.events.forEach((item) => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = `timeline-item ${item.mode === "range" ? "timeline-span" : item.mode === "deadline" ? "deadline-item" : "event-marker"}`;
+                button.style.setProperty("--item-color", item.color);
+                button.style.left = `${item.left_percent}%`;
+                if (item.mode === "range") button.style.width = `${item.width_percent}%`;
+                const fields = {
+                    mode: item.mode,
+                    leftPercent: item.left_percent,
+                    widthPercent: item.width_percent,
+                    startMinute: item.start_time_in_minutes ?? "",
+                    endMinute: item.end_time_in_minutes ?? "",
+                    dayIndex: item.day_index ?? row.index,
+                    id: item.id,
+                    type: item.type || "event",
+                    title: item.title || "Без названия",
+                    start: item.start_label || "",
+                    end: item.end_label || "",
+                    description: item.description || "",
+                    deadline: item.deadline_label || "",
+                    color: item.color || "",
+                };
+                Object.entries(fields).forEach(([key, value]) => { button.dataset[key] = String(value); });
+                button.setAttribute("aria-label", `${fields.type === "task" ? "Дедлайн" : "Событие"}: ${fields.title}`);
+                const shape = document.createElement("span");
+                shape.setAttribute("aria-hidden", "true");
+                shape.className = item.mode === "deadline" ? "deadline-cross" : "timeline-span-line";
+                if (item.mode === "deadline") shape.textContent = "×";
+                button.append(shape);
+                track.append(button);
+            });
+            rowElement.append(label, track);
+            timelineRows.append(rowElement);
+        });
+        timelineRows.classList.toggle("month-rows", period === "Month");
+        applyColorFilters();
+    }
+
+    async function refreshTimelineFromServer(payload = null) {
+        let data = payload;
+        if (!data || !Array.isArray(data.rows)) {
+            const response = await fetch(`/api/schedules/${scheduleId}/timeline`, { headers: { "Accept": "application/json" } });
+            data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Не удалось обновить расписание.");
+        }
+        closeEditor();
+        hideTooltip();
+        renderTimelineRows(data.rows, data.period || schedulePeriod);
+        const eventCount = document.getElementById("event-count");
+        const deadlineCount = document.getElementById("deadline-count");
+        const totalCount = document.getElementById("total-count");
+        if (eventCount) eventCount.textContent = data.event_count ?? 0;
+        if (deadlineCount) deadlineCount.textContent = data.deadline_count ?? 0;
+        if (totalCount) totalCount.textContent = data.total_count ?? 0;
+        const summary = document.getElementById("schedule-summary");
+        if (summary) summary.textContent = `${({ Day: "День", Week: "Неделя", Month: "Месяц" })[data.period || schedulePeriod] || "Расписание"} · ${data.event_count ?? 0} событий · ${data.deadline_count ?? 0} дедлайнов`;
+        window.dispatchEvent(new CustomEvent("secretary-schedule-updated", { detail: data }));
+    }
+    window.refreshTimelineFromServer = refreshTimelineFromServer;
+
     document.addEventListener("pointerdown", (event) => {
         if (editor.hidden || editor.contains(event.target)) return;
         if (event.target.closest?.(".timeline-item")) return;
         closeEditor();
     });
 
-    document.querySelectorAll(".timeline-item").forEach((item) => {
-        item.addEventListener("pointerdown", (event) => {
-            if (item.dataset.type === "task") return;
-            if (event.button !== undefined && event.button !== 0) return;
-            if (!editor.hidden) closeEditor();
-            hideTooltip();
-            const track = item.closest(".row-track");
-            const originalStartMinute = intOrNull(item.dataset.startMinute);
-            const originalEndMinute = intOrNull(item.dataset.endMinute);
-            const originalDayIndex = rowIndexForItem(item);
-            const trackRect = track.getBoundingClientRect();
-            const pointerLocalMinute = trackRect.width > 0
-                ? clamp((event.clientX - trackRect.left) / trackRect.width * 1440, 0, 1440)
-                : 0;
-            const duration = originalStartMinute !== null && originalEndMinute !== null
-                ? originalEndMinute - originalStartMinute
-                : null;
-            const startLocalMinute = originalStartMinute === null
-                ? 0
-                : originalStartMinute - originalDayIndex * 1440;
-            dragState = {
-                item,
-                startX: event.clientX,
-                startY: event.clientY,
-                lastX: event.clientX,
-                lastY: event.clientY,
-                dragging: false,
-                originalTrack: track,
-                grabOffsetMinutes: duration !== null && duration > 0
-                    ? clamp(pointerLocalMinute - startLocalMinute, 0, duration)
-                    : 0,
-                original: {
-                    startMinute: originalStartMinute,
-                    endMinute: originalEndMinute,
-                    dayIndex: originalDayIndex,
-                    left: item.style.left,
-                    width: item.style.width,
-                    leftPercent: item.dataset.leftPercent,
-                    widthPercent: item.dataset.widthPercent,
-                    mode: item.dataset.mode,
-                },
-                next: null,
-                target: null,
-            };
-        });
-
-        item.addEventListener("click", (event) => {
-            if (suppressClick && suppressClick.item === item && Date.now() < suppressClick.expires) {
-                suppressClick = null;
-                event.preventDefault();
-                return;
-            }
-            openEditor(item, event.clientX || item.getBoundingClientRect().left, event.clientY || item.getBoundingClientRect().top);
-        });
-
-        item.addEventListener("focus", () => {
-            if (!editor.hidden) return;
-            const rect = item.getBoundingClientRect();
-            const track = item.closest(".row-track");
-            const x = rect.left + rect.width / 2;
-            const y = rect.top + rect.height / 2;
-            updateTooltip(itemsAtPointer(track, { clientX: x, clientY: y }), { clientX: x, clientY: y });
-        });
-        item.addEventListener("blur", () => { if (editor.hidden) hideTooltip(); });
+    timelineRows.addEventListener("pointerdown", (event) => {
+        const item = event.target.closest?.(".timeline-item");
+        if (!item || item.dataset.type === "task") return;
+        if (event.button !== undefined && event.button !== 0) return;
+        if (!editor.hidden) closeEditor();
+        hideTooltip();
+        const track = item.closest(".row-track");
+        const originalStartMinute = intOrNull(item.dataset.startMinute);
+        const originalEndMinute = intOrNull(item.dataset.endMinute);
+        const originalDayIndex = rowIndexForItem(item);
+        const trackRect = track.getBoundingClientRect();
+        const pointerLocalMinute = trackRect.width > 0
+            ? clamp((event.clientX - trackRect.left) / trackRect.width * 1440, 0, 1440)
+            : 0;
+        const duration = originalStartMinute !== null && originalEndMinute !== null
+            ? originalEndMinute - originalStartMinute
+            : null;
+        const startLocalMinute = originalStartMinute === null
+            ? 0
+            : originalStartMinute - originalDayIndex * 1440;
+        dragState = {
+            item,
+            startX: event.clientX,
+            startY: event.clientY,
+            lastX: event.clientX,
+            lastY: event.clientY,
+            dragging: false,
+            originalTrack: track,
+            grabOffsetMinutes: duration !== null && duration > 0
+                ? clamp(pointerLocalMinute - startLocalMinute, 0, duration)
+                : 0,
+            original: {
+                startMinute: originalStartMinute,
+                endMinute: originalEndMinute,
+                dayIndex: originalDayIndex,
+                left: item.style.left,
+                width: item.style.width,
+                leftPercent: item.dataset.leftPercent,
+                widthPercent: item.dataset.widthPercent,
+                mode: item.dataset.mode,
+            },
+            next: null,
+            target: null,
+        };
     });
+
+    timelineRows.addEventListener("click", (event) => {
+        const item = event.target.closest?.(".timeline-item");
+        if (!item) return;
+        if (suppressClick && suppressClick.item === item && Date.now() < suppressClick.expires) {
+            suppressClick = null;
+            event.preventDefault();
+            return;
+        }
+        openEditor(item, event.clientX || item.getBoundingClientRect().left, event.clientY || item.getBoundingClientRect().top);
+    });
+
+    timelineRows.addEventListener("focusin", (event) => {
+        const item = event.target.closest?.(".timeline-item");
+        if (!item || !editor.hidden) return;
+        const rect = item.getBoundingClientRect();
+        const track = item.closest(".row-track");
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        updateTooltip(itemsAtPointer(track, { clientX: x, clientY: y }), { clientX: x, clientY: y });
+    });
+    timelineRows.addEventListener("focusout", () => { if (editor.hidden) hideTooltip(); });
 
     document.addEventListener("pointermove", (event) => {
         if (!dragState) return;
@@ -587,7 +836,7 @@
         suppressClick = { item: state.item, expires: Date.now() + 250 };
 
         if (!state.target || !state.next) {
-            window.location.reload();
+            await refreshTimelineFromServer();
             return;
         }
         const changes = { day_index: state.next.dayIndex };
@@ -599,10 +848,10 @@
         }
         try {
             await persistChanges(state.item, changes);
-            window.location.reload();
+            await refreshTimelineFromServer();
         } catch (error) {
             showError(error.message);
-            window.setTimeout(() => window.location.reload(), 900);
+            window.setTimeout(() => refreshTimelineFromServer().catch(() => {}), 900);
         }
     });
 
@@ -666,16 +915,72 @@
         const form = document.createElement("form");
         form.className = "timeline-editor-form";
         const titleField = createField("Название", "title", item.dataset.title || "");
-        const colorField = document.createElement("label");
+        const colorField = document.createElement("div");
         colorField.className = "timeline-editor-field color-editor-field";
         const colorLabel = document.createElement("span");
-        colorLabel.textContent = "Неоновый цвет";
+        colorLabel.textContent = isDeadline ? "Цвет дедлайна" : "Цвет события";
+        const colorControl = document.createElement("div");
+        colorControl.className = "timeline-color-expand";
         const colorInput = document.createElement("input");
-        colorInput.type = "color";
+        colorInput.type = "hidden";
         colorInput.name = "color";
-        colorInput.value = /^#[0-9a-f]{6}$/i.test(item.dataset.color || "")
-            ? item.dataset.color : (isDeadline ? "#ff4fd8" : "#4df6d2");
-        colorField.append(colorLabel, colorInput);
+        const colorTrigger = document.createElement("button");
+        colorTrigger.type = "button";
+        colorTrigger.className = "timeline-color-trigger";
+        colorTrigger.setAttribute("aria-expanded", "false");
+        const colorPreview = document.createElement("i");
+        colorPreview.className = "color-preview";
+        const colorName = document.createElement("span");
+        colorName.className = "color-selected-name";
+        const colorChevron = document.createElement("i");
+        colorChevron.className = "select-chevron";
+        colorChevron.textContent = "⌄";
+        colorTrigger.append(colorPreview, colorName, colorChevron);
+        const colorMenu = document.createElement("div");
+        colorMenu.className = "timeline-color-options";
+        colorMenu.hidden = true;
+        const palette = {{ color_palette | tojson }};
+        const currentColor = item.dataset.color || (isDeadline ? "{{ default_deadline_color }}" : "{{ default_event_color }}");
+        const selectedColor = palette.find(({ value }) => value.toLowerCase() === currentColor.toLowerCase())
+            || palette.find(({ value }) => value === (isDeadline ? "{{ default_deadline_color }}" : "{{ default_event_color }}"))
+            || palette[0];
+        const setColor = (name, value) => {
+            colorInput.value = value;
+            colorName.textContent = name;
+            colorPreview.style.setProperty("--swatch", value);
+            colorMenu.querySelectorAll(".timeline-color-option").forEach((option) => {
+                option.classList.toggle("selected", option.dataset.value === value);
+                option.setAttribute("aria-pressed", String(option.dataset.value === value));
+            });
+        };
+        palette.forEach(({ name, value }) => {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "timeline-color-option";
+            option.dataset.value = value;
+            option.style.setProperty("--swatch", value);
+            option.setAttribute("aria-pressed", "false");
+            const dot = document.createElement("i");
+            dot.className = "color-preview";
+            dot.style.setProperty("--swatch", value);
+            const label = document.createElement("span");
+            label.textContent = name;
+            option.append(dot, label);
+            option.addEventListener("click", () => {
+                setColor(name, value);
+                colorMenu.hidden = true;
+                colorTrigger.setAttribute("aria-expanded", "false");
+            });
+            colorMenu.append(option);
+        });
+        colorTrigger.addEventListener("click", () => {
+            colorMenu.hidden = !colorMenu.hidden;
+            colorTrigger.setAttribute("aria-expanded", String(!colorMenu.hidden));
+        });
+        colorInput.value = selectedColor.value;
+        setColor(selectedColor.name, selectedColor.value);
+        colorControl.append(colorInput, colorTrigger, colorMenu);
+        colorField.append(colorLabel, colorControl);
 
         let daySelect = null;
         let startInput = null;
@@ -742,7 +1047,7 @@
         cancel.textContent = "Отмена";
         cancel.addEventListener("click", closeEditor);
         actions.append(save, remove, cancel);
-        form.append(titleField.wrapper, ...extraFields, colorField, hint, message, actions);
+        form.append(colorField, titleField.wrapper, ...extraFields, hint, message, actions);
         editor.append(top, form);
         editor.hidden = false;
         placeFloating(editor, clientX, clientY);
@@ -775,7 +1080,7 @@
                 save.disabled = true;
                 const result = await persistChanges(item, changes);
                 if (!result) throw new Error("Сервер не вернул обновлённую запись.");
-                window.location.reload();
+                await refreshTimelineFromServer();
             } catch (error) {
                 message.textContent = error.message;
                 message.hidden = false;
@@ -791,7 +1096,7 @@
                 const response = await fetch(`/api/schedules/${scheduleId}/items/${Number(item.dataset.id)}`, { method: "DELETE" });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(result.error || "Не удалось удалить запись.");
-                window.location.reload();
+                await refreshTimelineFromServer();
             } catch (error) {
                 message.textContent = error.message;
                 message.hidden = false;
@@ -836,12 +1141,6 @@
         });
     });
 
-    const chatSelect = document.getElementById("chat-select");
-    if (chatSelect) chatSelect.addEventListener("change", () => {
-        const url = new URL(window.location.href);
-        url.searchParams.set("chat_id", chatSelect.value);
-        window.location.href = url.toString();
-    });
     document.querySelectorAll("[data-prompt]").forEach((button) => button.addEventListener("click", () => {
         const textarea = document.querySelector(".chat-composer textarea");
         if (textarea) { textarea.value = button.dataset.prompt; textarea.focus(); }
@@ -896,11 +1195,405 @@
         });
         composer.addEventListener("input", () => { composer.style.height = "auto"; composer.style.height = `${Math.min(composer.scrollHeight, 180)}px`; });
     }
-    const composerForm = document.querySelector(".chat-composer");
-    if (composerForm) composerForm.addEventListener("submit", () => {
-        const button = composerForm.querySelector("button[type='submit']");
-        if (button) { button.disabled = true; button.textContent = "…"; }
+    const chatDropdown = document.getElementById("chat-dropdown");
+    const chatDropdownTrigger = document.getElementById("chat-dropdown-trigger");
+    const chatDropdownMenu = document.getElementById("chat-dropdown-menu");
+    const closeChatDropdown = () => {
+        if (!chatDropdownMenu || !chatDropdownTrigger) return;
+        chatDropdownMenu.hidden = true;
+        chatDropdownTrigger.setAttribute("aria-expanded", "false");
+    };
+    if (chatDropdown && chatDropdownTrigger && chatDropdownMenu) {
+        const positionChatDropdown = () => {
+            const rect = chatDropdownTrigger.getBoundingClientRect();
+            const viewport = window.visualViewport;
+            const viewportHeight = viewport?.height || window.innerHeight;
+            const viewportWidth = viewport?.width || window.innerWidth;
+            const viewportTop = viewport?.offsetTop || 0;
+            const gap = 7;
+            const margin = 8;
+            const roomBelow = Math.max(0, viewportTop + viewportHeight - rect.bottom - margin - gap);
+            const roomAbove = Math.max(0, rect.top - viewportTop - margin - gap);
+            const openAbove = roomBelow < Math.min(220, viewportHeight * 0.32) && roomAbove > roomBelow;
+            const available = Math.max(64, Math.min(440, openAbove ? roomAbove : roomBelow));
+            const width = Math.min(rect.width, viewportWidth - margin * 2);
+            const left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin));
+            const wantedTop = openAbove ? rect.top - available - gap : rect.bottom + gap;
+            const top = Math.max(viewportTop + margin, Math.min(wantedTop, viewportTop + viewportHeight - available - margin));
+
+            chatDropdownMenu.dataset.placement = openAbove ? "above" : "below";
+            chatDropdownMenu.style.position = "fixed";
+            chatDropdownMenu.style.left = `${left}px`;
+            chatDropdownMenu.style.right = "auto";
+            chatDropdownMenu.style.top = `${top}px`;
+            chatDropdownMenu.style.bottom = "auto";
+            chatDropdownMenu.style.width = `${width}px`;
+            chatDropdownMenu.style.maxHeight = `${available}px`;
+        };
+        chatDropdownTrigger.addEventListener("click", () => {
+            const open = chatDropdownMenu.hidden;
+            if (open) positionChatDropdown();
+            chatDropdownMenu.hidden = !open;
+            chatDropdownTrigger.setAttribute("aria-expanded", String(open));
+        });
+        window.addEventListener("resize", () => { if (!chatDropdownMenu.hidden) positionChatDropdown(); });
+        window.addEventListener("scroll", () => { if (!chatDropdownMenu.hidden) positionChatDropdown(); }, true);
+        window.visualViewport?.addEventListener("resize", () => { if (!chatDropdownMenu.hidden) positionChatDropdown(); });
+        window.visualViewport?.addEventListener("scroll", () => { if (!chatDropdownMenu.hidden) positionChatDropdown(); });
+        chatDropdownMenu.addEventListener("click", (event) => {
+            if (event.target.closest("a")) closeChatDropdown();
+        });
+        document.addEventListener("pointerdown", (event) => {
+            if (!chatDropdown.contains(event.target)) closeChatDropdown();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeChatDropdown();
+        });
+    }
+
+    const modelPicker = document.getElementById("model-picker");
+    const modelTrigger = document.getElementById("model-picker-trigger");
+    const modelMenu = document.getElementById("model-picker-menu");
+    const modelGlyph = document.getElementById("model-picker-glyph");
+    const modelCurrent = document.getElementById("model-picker-current");
+    const chatModelName = document.getElementById("chat-model-name");
+    const modelPickerStatus = document.getElementById("model-picker-status");
+    const closeModelMenu = () => {
+        if (modelMenu) modelMenu.hidden = true;
+        if (modelTrigger) modelTrigger.setAttribute("aria-expanded", "false");
+    };
+    if (modelPicker && modelTrigger && modelMenu) {
+        modelTrigger.addEventListener("click", () => {
+            const opening = modelMenu.hidden;
+            if (opening) {
+                const rect = modelTrigger.getBoundingClientRect();
+                modelMenu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 288))}px`;
+                modelMenu.style.bottom = `${Math.max(12, window.innerHeight - rect.top + 8)}px`;
+                modelMenu.style.width = `${Math.min(272, window.innerWidth - 16)}px`;
+            }
+            modelMenu.hidden = !opening;
+            modelTrigger.setAttribute("aria-expanded", String(opening));
+        });
+        modelMenu.querySelectorAll(".model-picker-option").forEach((option) => {
+            option.addEventListener("click", async () => {
+                const modelId = option.dataset.modelId;
+                option.disabled = true;
+                try {
+                    const response = await fetch("/api/settings/model", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                        body: JSON.stringify({ model_id: modelId }),
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.success) throw new Error(result.error || "Не удалось переключить модель.");
+                    const model = result.model;
+                    if (modelCurrent) modelCurrent.textContent = model.name;
+                    if (modelGlyph) {
+                        modelGlyph.textContent = model.glyph;
+                        modelGlyph.style.setProperty("--model-quality", model.quality || "var(--primary)");
+                    }
+                    if (chatModelName) chatModelName.textContent = model.name;
+                    if (modelPickerStatus) modelPickerStatus.textContent = `Выбрана ${model.name}`;
+                    modelMenu.querySelectorAll(".model-picker-option").forEach((item) => {
+                        const active = item.dataset.modelId === model.id;
+                        item.classList.toggle("active", active);
+                        item.setAttribute("aria-selected", String(active));
+                        item.querySelector(".model-option-check")?.remove();
+                        if (active) {
+                            const check = document.createElement("span");
+                            check.className = "model-option-check";
+                            check.textContent = "✓";
+                            item.append(check);
+                        }
+                    });
+                    closeModelMenu();
+                } catch (error) {
+                    if (modelPickerStatus) modelPickerStatus.textContent = error.message;
+                } finally {
+                    option.disabled = false;
+                }
+            });
+        });
+    }
+    const messagesContainer = document.getElementById("chat-messages");
+    if (messagesContainer) {
+        messagesContainer.addEventListener("click", async (event) => {
+            const restoreButton = event.target.closest?.(".version-restore-button");
+            if (!restoreButton || restoreButton.disabled) return;
+            const originalText = restoreButton.textContent;
+            restoreButton.disabled = true;
+            restoreButton.textContent = "Возвращаю…";
+            try {
+                const response = await fetch(restoreButton.dataset.restoreUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ chat_id: Number(restoreButton.dataset.chatId) }),
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || !result.success) throw new Error(result.error || "Не удалось восстановить версию.");
+                restoreButton.textContent = `Возвращено к версии №${restoreButton.dataset.versionId}`;
+                restoreButton.classList.add("restored");
+                restoreButton.disabled = true;
+                messagesContainer.querySelectorAll(".version-restore-button:not(.restored)").forEach((button) => {
+                    if (button.dataset.scheduleId === restoreButton.dataset.scheduleId) button.disabled = true;
+                });
+                messagesContainer.querySelectorAll(".chat-system-note.dynamic-note").forEach((note) => note.remove());
+                const note = document.createElement("div");
+                note.className = "chat-system-note dynamic-note";
+                note.textContent = result.message;
+                messagesContainer.append(note);
+                if (typeof window.refreshTimelineFromServer === "function") await window.refreshTimelineFromServer(result);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            } catch (error) {
+                restoreButton.disabled = false;
+                restoreButton.textContent = originalText;
+                showError(error.message);
+            }
+        });
+    }
+
+    document.addEventListener("pointerdown", (event) => {
+        if (modelPicker && !modelPicker.contains(event.target) && !modelMenu?.contains(event.target)) closeModelMenu();
     });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModelMenu(); });
+    window.addEventListener("resize", closeModelMenu);
+
+    document.querySelectorAll("[data-color-picker]").forEach((picker) => {
+        const input = picker.querySelector('input[name="color"]');
+        picker.querySelectorAll(".event-color-chip").forEach((option) => {
+            option.addEventListener("click", () => {
+                if (input) input.value = option.dataset.value;
+                picker.querySelectorAll(".event-color-chip").forEach((item) => {
+                    const selected = item === option;
+                    item.classList.toggle("selected", selected);
+                    item.setAttribute("aria-pressed", String(selected));
+                });
+            });
+        });
+    });
+
+    const closeColorMenus = (except = null) => {
+        document.querySelectorAll(".color-dropdown").forEach((dropdown) => {
+            if (dropdown === except) return;
+            const menu = dropdown.querySelector(".color-dropdown-menu");
+            const trigger = dropdown.querySelector(".color-dropdown-trigger");
+            if (menu) menu.hidden = true;
+            if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+    };
+    document.querySelectorAll(".color-dropdown[data-color-dropdown]").forEach((dropdown) => {
+        const input = dropdown.querySelector("input[name='color']");
+        const trigger = dropdown.querySelector(".color-dropdown-trigger");
+        const preview = trigger?.querySelector(".color-preview");
+        const name = trigger?.querySelector(".color-selected-name");
+        const menu = dropdown.querySelector(".color-dropdown-menu");
+        if (!input || !trigger || !preview || !name || !menu) return;
+        trigger.addEventListener("click", () => {
+            const opening = menu.hidden;
+            closeColorMenus(dropdown);
+            menu.hidden = !opening;
+            trigger.setAttribute("aria-expanded", String(opening));
+        });
+        menu.querySelectorAll(".color-dropdown-option").forEach((option) => {
+            option.addEventListener("click", () => {
+                input.value = option.dataset.value;
+                name.textContent = option.dataset.name;
+                preview.style.setProperty("--swatch", option.dataset.value);
+                menu.hidden = true;
+                trigger.setAttribute("aria-expanded", "false");
+            });
+        });
+    });
+    document.addEventListener("pointerdown", (event) => {
+        if (!event.target.closest?.(".color-dropdown")) closeColorMenus();
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeColorMenus();
+    });
+
+    const composerForm = document.querySelector(".chat-composer");
+    if (composerForm) {
+        composerForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const textarea = composerForm.querySelector("textarea[name='command']");
+            const button = composerForm.querySelector("button[type='submit']");
+            const messages = document.getElementById("chat-messages");
+            const command = textarea?.value.trim();
+            if (!command || !messages) return;
+
+            const welcome = messages.querySelector(".chat-welcome");
+            if (welcome) welcome.remove();
+
+            const appendMessage = (role, content, { thinking = false, rollbackVersionId = null, scheduleId = null, chatId = null } = {}) => {
+                if (role === "system") {
+                    const note = document.createElement("div");
+                    note.className = "chat-system-note";
+                    note.textContent = content;
+                    messages.append(note);
+                    messages.scrollTop = messages.scrollHeight;
+                    return note;
+                }
+                const row = document.createElement("article");
+                row.className = `message-row ${role}${thinking ? " thinking-row" : ""}`;
+                if (role === "assistant") {
+                    const avatar = document.createElement("span");
+                    avatar.className = "message-avatar";
+                    avatar.textContent = "✦";
+                    row.append(avatar);
+                }
+                const wrap = document.createElement("div");
+                wrap.className = "message-content-wrap";
+                const meta = document.createElement("div");
+                meta.className = "message-meta";
+                const name = document.createElement("strong");
+                name.textContent = role === "user" ? "Вы" : "Секретарь";
+                const time = document.createElement("time");
+                time.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                meta.append(name, time);
+                const bubble = document.createElement("div");
+                bubble.className = "message-bubble";
+                bubble.textContent = content;
+                if (thinking) {
+                    bubble.classList.add("thinking-bubble");
+                    const dots = document.createElement("span");
+                    dots.className = "thinking-dots";
+                    dots.textContent = "···";
+                    bubble.append(" ", dots);
+                }
+                wrap.append(meta, bubble);
+                row.append(wrap);
+                if (role === "user") {
+                    const avatar = document.createElement("span");
+                    avatar.className = "message-avatar user-avatar";
+                    avatar.textContent = "Я";
+                    row.append(avatar);
+                }
+                messages.append(row);
+                if (role === "assistant" && rollbackVersionId && scheduleId && chatId) {
+                    const actions = document.createElement("div");
+                    actions.className = "message-version-actions";
+                    const restore = document.createElement("button");
+                    restore.type = "button";
+                    restore.className = "version-restore-button";
+                    restore.dataset.versionId = rollbackVersionId;
+                    restore.dataset.scheduleId = scheduleId;
+                    restore.dataset.chatId = chatId;
+                    restore.dataset.restoreUrl = `/api/schedules/${scheduleId}/versions/${rollbackVersionId}/restore`;
+                    restore.textContent = "↶ Вернуться к версии до запроса";
+                    const caption = document.createElement("small");
+                    caption.textContent = `Сохранённая версия №${rollbackVersionId}`;
+                    actions.append(restore, caption);
+                    messages.append(actions);
+                }
+                messages.scrollTop = messages.scrollHeight;
+                return row;
+            };
+
+            const attachRetryButton = (row, originalCommand) => {
+                const actions = document.createElement("div");
+                actions.className = "message-retry-actions";
+                const retry = document.createElement("button");
+                retry.type = "button";
+                retry.className = "llm-retry-button";
+                retry.textContent = "↻ Отправить запрос повторно";
+                retry.addEventListener("click", async () => {
+                    retry.disabled = true;
+                    retry.textContent = "Повторяю запрос…";
+                    const bubble = row.querySelector(".message-bubble");
+                    try {
+                        const response = await fetch(composerForm.dataset.apiUrl, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                            body: JSON.stringify({ command: originalCommand, retry: true }),
+                        });
+                        const result = await response.json().catch(() => ({}));
+                        if (response.ok && result.success) {
+                            row.remove();
+                            actions.remove();
+                            appendMessage("assistant", result.message || "Готово.", {
+                                rollbackVersionId: result.rollback_version_id,
+                                scheduleId: result.schedule_id,
+                                chatId: result.chat_id,
+                            });
+                            if (typeof window.refreshTimelineFromServer === "function") {
+                                try { await window.refreshTimelineFromServer(); }
+                                catch (refreshError) { console.error(refreshError); }
+                            }
+                        } else {
+                            if (bubble) bubble.textContent = result.error || result.message || "Повторная попытка не удалась.";
+                            if (result.retryable) {
+                                retry.disabled = false;
+                                retry.textContent = "↻ Отправить запрос повторно";
+                            } else {
+                                actions.remove();
+                            }
+                        }
+                    } catch (_) {
+                        if (bubble) bubble.textContent = "Не удалось получить ответ от сервера. Повторите попытку только после проверки последнего ответа в чате.";
+                        // Сервер мог завершить операцию до обрыва ответа; второй POST без подтверждения не запускаем.
+                        actions.remove();
+                    }
+                    messages.scrollTop = messages.scrollHeight;
+                });
+                actions.append(retry);
+                row.after(actions);
+            };
+
+            appendMessage("user", command);
+            textarea.value = "";
+            textarea.style.height = "auto";
+            const thinking = appendMessage("assistant", "Размышляю", { thinking: true });
+            button.disabled = true;
+            button.textContent = "…";
+            textarea.disabled = true;
+
+            try {
+                const response = await fetch(composerForm.dataset.apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({ command }),
+                });
+                const result = await response.json().catch(() => ({}));
+                thinking.remove();
+                if (!response.ok || !result.success) {
+                    const errorRow = appendMessage("assistant", result.error || result.message || "Не удалось обработать сообщение.");
+                    if (result.retryable) attachRetryButton(errorRow, command);
+                } else {
+                    appendMessage("assistant", result.message || "Готово.", {
+                        rollbackVersionId: result.rollback_version_id,
+                        scheduleId: result.schedule_id,
+                        chatId: result.chat_id,
+                    });
+                    const title = document.getElementById("chat-title");
+                    if (title && result.chat_title) title.textContent = result.chat_title;
+                    if (result.chat_title) {
+                        const dropdownCurrent = document.querySelector(".chat-dropdown-current");
+                        const activeOption = document.querySelector(".chat-dropdown-option.active");
+                        if (dropdownCurrent) dropdownCurrent.textContent = result.chat_title;
+                        if (activeOption) {
+                            activeOption.title = result.chat_title;
+                            const optionTitle = activeOption.querySelector(".chat-dropdown-option-title");
+                            if (optionTitle) optionTitle.textContent = result.chat_title;
+                        }
+                    }
+                    document.title = `${result.chat_title || "Секретарь"} — расписание`;
+                    if (typeof window.refreshTimelineFromServer === "function") {
+                        try { await window.refreshTimelineFromServer(); }
+                        catch (refreshError) { console.error(refreshError); }
+                    }
+                }
+            } catch (_) {
+                thinking.remove();
+                appendMessage("assistant", "Не удалось связаться с сервером. Проверь подключение и повтори отправку.");
+            } finally {
+                button.disabled = false;
+                button.textContent = "↗";
+                textarea.disabled = false;
+                textarea.focus();
+                messages.scrollTop = messages.scrollHeight;
+            }
+        });
+    }
 })();
 </script>
 </body>

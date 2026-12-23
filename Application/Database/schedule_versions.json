@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "schedules": {
+    "1": {
+      "active_version_id": 5,
+      "next_version_id": 6,
+      "versions": [
+        {
+          "id": 1,
+          "created_at": "2026-12-23T05:19:04+03:00",
+          "label": "Начальное состояние",
+          "source": "baseline",
+          "reason": "Состояние до первого зафиксированного изменения.",
+          "parent_version_id": null,
+          "restored_from_version_id": null,
+          "events": []
+        },
+        {
+          "id": 2,
+          "created_at": "2026-12-23T05:19:04+03:00",
+          "label": "После: Создай дедлайн по проектной практике в среду в 19:15",
+          "source": "assistant_request",
+          "reason": "Создай дедлайн по проектной практике в среду в 19:15",
+          "parent_version_id": 1,
+          "restored_from_version_id": null,
+          "events": [
+            {
+              "id": 1,
+              "type": "task",
+              "title": "проектной практике",
+              "description": "",
+              "deadline": "2026-12-23",
+              "priority": "medium",
+              "status": "pending",
+              "color": "#A78BFA",
+              "start_time_in_minutes": 4035,
+              "day_index": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "created_at": "2026-12-23T05:19:24+03:00",
+          "label": "После: Создай тренировки в пн, ср, пт с 7 утра до 12 дня",
+          "source": "assistant_request",
+          "reason": "Создай тренировки в пн, ср, пт с 7 утра до 12 дня",
+          "parent_version_id": 2,
+          "restored_from_version_id": null,
+          "events": [
+            {
+              "id": 2,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 0,
+              "start_time_in_minutes": 420,
+              "end_time_in_minutes": 720
+            },
+            {
+              "id": 3,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 2,
+              "start_time_in_minutes": 3300,
+              "end_time_in_minutes": 3600
+            },
+            {
+              "id": 1,
+              "type": "task",
+              "title": "проектной практике",
+              "description": "",
+              "deadline": "2026-12-23",
+              "priority": "medium",
+              "status": "pending",
+              "color": "#A78BFA",
+              "start_time_in_minutes": 4035,
+              "day_index": 2
+            },
+            {
+              "id": 4,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 4,
+              "start_time_in_minutes": 6180,
+              "end_time_in_minutes": 6480
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "created_at": "2026-12-23T05:20:04+03:00",
+          "label": "После: Добавлено событие: Очень Важные Дела",
+          "source": "manual_edit",
+          "reason": "Добавлено событие: Очень Важные Дела",
+          "parent_version_id": 3,
+          "restored_from_version_id": null,
+          "events": [
+            {
+              "id": 2,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 0,
+              "start_time_in_minutes": 420,
+              "end_time_in_minutes": 720
+            },
+            {
+              "id": 3,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 2,
+              "start_time_in_minutes": 3300,
+              "end_time_in_minutes": 3600
+            },
+            {
+              "id": 1,
+              "type": "task",
+              "title": "проектной практике",
+              "description": "",
+              "deadline": "2026-12-23",
+              "priority": "medium",
+              "status": "pending",
+              "color": "#A78BFA",
+              "start_time_in_minutes": 4035,
+              "day_index": 2
+            },
+            {
+              "id": 4,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 4,
+              "start_time_in_minutes": 6180,
+              "end_time_in_minutes": 6480
+            },
+            {
+              "id": 5,
+              "type": "event",
+              "title": "Очень Важные Дела",
+              "description": "",
+              "color": "#FB7185",
+              "start_time_in_minutes": 9000,
+              "end_time_in_minutes": 9930,
+              "day_index": 6
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "created_at": "2026-12-23T05:21:02+03:00",
+          "label": "После: Изменён элемент расписания №3",
+          "source": "manual_edit",
+          "reason": "Изменён элемент расписания №3",
+          "parent_version_id": 4,
+          "restored_from_version_id": null,
+          "events": [
+            {
+              "id": 2,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 0,
+              "start_time_in_minutes": 420,
+              "end_time_in_minutes": 720
+            },
+            {
+              "id": 3,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#FB923C",
+              "day_index": 2,
+              "start_time_in_minutes": 3300,
+              "end_time_in_minutes": 3600
+            },
+            {
+              "id": 1,
+              "type": "task",
+              "title": "проектной практике",
+              "description": "",
+              "deadline": "2026-12-23",
+              "priority": "medium",
+              "status": "pending",
+              "color": "#A78BFA",
+              "start_time_in_minutes": 4035,
+              "day_index": 2
+            },
+            {
+              "id": 4,
+              "type": "event",
+              "title": "Тренировка",
+              "description": "Повторяется каждую неделю",
+              "color": "#38BDF8",
+              "day_index": 4,
+              "start_time_in_minutes": 6180,
+              "end_time_in_minutes": 6480
+            },
+            {
+              "id": 5,
+              "type": "event",
+              "title": "Очень Важные Дела",
+              "description": "",
+              "color": "#FB7185",
+              "day_index": 6,
+              "start_time_in_minutes": 9000,
+              "end_time_in_minutes": 9930
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

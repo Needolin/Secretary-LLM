@@ -1,0 +1,254 @@
+[
+  {
+    "id": 1,
+    "schedule_id": 1,
+    "title": "Создай дедлайн по проектной…",
+    "pinned": false,
+    "created_at": "2026-12-23T05:18:41+03:00",
+    "updated_at": "2026-12-23T05:19:24+03:00",
+    "messages": [
+      {
+        "id": 1,
+        "role": "user",
+        "content": "Создай дедлайн по проектной практике в среду в 19:15",
+        "created_at": "2026-12-23T05:19:02+03:00"
+      },
+      {
+        "id": 2,
+        "role": "assistant",
+        "content": "Добавил задачу «проектной практике». Срок — 2026-12-23. Время — 19:15.",
+        "created_at": "2026-12-23T05:19:04+03:00",
+        "metadata": {
+          "status": "ok",
+          "intent": {
+            "intent": "create_task",
+            "title": "проектной практике",
+            "deadline": "2026-12-23",
+            "day_index": 2,
+            "start_time_in_minutes": 4035,
+            "report_event_count": false,
+            "task_id": 1
+          },
+          "agents_called": [
+            "TaskAgent"
+          ],
+          "rollback_version_id": 1,
+          "schedule_version_id": 2,
+          "version_label": "Версия до запроса",
+          "retryable": false
+        }
+      },
+      {
+        "id": 3,
+        "role": "user",
+        "content": "Создай тренировки в пн, ср, пт с 7 утра до 12 дня",
+        "created_at": "2026-12-23T05:19:23+03:00"
+      },
+      {
+        "id": 4,
+        "role": "assistant",
+        "content": "Добавил 3 события: «Тренировка» — понедельник 07:00–12:00; «Тренировка» — среда 07:00–12:00; «Тренировка» — пятница 07:00–12:00. Это события с временем, а не дедлайны.",
+        "created_at": "2026-12-23T05:19:24+03:00",
+        "metadata": {
+          "status": "ok",
+          "intent": {
+            "intent": "create_event",
+            "title": "Тренировка",
+            "sessions_per_week": 3,
+            "days_of_week": [
+              0,
+              2,
+              4
+            ],
+            "report_event_count": false
+          },
+          "agents_called": [
+            "TaskAgent",
+            "ConflictAgent",
+            "TaskAgent",
+            "ExplanationAgent"
+          ],
+          "rollback_version_id": 2,
+          "schedule_version_id": 3,
+          "version_label": "Версия до запроса",
+          "retryable": false
+        }
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "schedule_id": 1,
+    "title": "Новый чат",
+    "pinned": false,
+    "created_at": "2026-12-23T05:20:29+03:00",
+    "updated_at": "2026-12-23T05:20:29+03:00",
+    "messages": []
+  },
+  {
+    "id": 3,
+    "schedule_id": 1,
+    "title": "Скажи сколько сейчас событий в…",
+    "pinned": false,
+    "created_at": "2026-12-23T05:20:33+03:00",
+    "updated_at": "2026-12-23T05:22:51+03:00",
+    "messages": [
+      {
+        "id": 1,
+        "role": "user",
+        "content": "Скажи сколько сейчас событий в графике?",
+        "created_at": "2026-12-23T05:20:47+03:00"
+      },
+      {
+        "id": 2,
+        "role": "assistant",
+        "content": "В расписании 4 события и 1 дедлайн. Сейчас в нём: «Тренировка», «Тренировка», «Тренировка», «проектной практике».",
+        "created_at": "2026-12-23T05:20:51+03:00",
+        "metadata": {
+          "status": "ok",
+          "intent": {
+            "intent": "list_schedule",
+            "item_type": "event",
+            "report_event_count": false
+          },
+          "agents_called": [
+            "TaskAgent"
+          ],
+          "retryable": false
+        }
+      },
+      {
+        "id": 3,
+        "role": "user",
+        "content": "переставь событие в среду куда-нибудь так, чтобы в среду остался только дедлайн",
+        "created_at": "2026-12-23T05:22:03+03:00"
+      },
+      {
+        "id": 4,
+        "role": "assistant",
+        "content": "Какое именно событие переставить в среду? В расписании несколько событий «Тренировка» (пн, ср, пт) и «Очень Важные Дела» (вс). Укажите название или ID.",
+        "created_at": "2026-12-23T05:22:04+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие переставить в среду? В расписании несколько событий «Тренировка» (пн, ср, пт) и «Очень Важные Дела» (вс). Укажите название или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      },
+      {
+        "id": 5,
+        "role": "user",
+        "content": "переставь тренировку",
+        "created_at": "2026-12-23T05:22:10+03:00"
+      },
+      {
+        "id": 6,
+        "role": "assistant",
+        "content": "Какое именно событие переставить в среду? В расписании несколько событий «Тренировка» (пн, ср, пт) и «Очень Важные Дела» (вс). Укажите название или ID.",
+        "created_at": "2026-12-23T05:22:11+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие переставить в среду? В расписании несколько событий «Тренировка» (пн, ср, пт) и «Очень Важные Дела» (вс). Укажите название или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      },
+      {
+        "id": 7,
+        "role": "user",
+        "content": "Тренировка",
+        "created_at": "2026-12-23T05:22:23+03:00"
+      },
+      {
+        "id": 8,
+        "role": "assistant",
+        "content": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID.",
+        "created_at": "2026-12-23T05:22:26+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      },
+      {
+        "id": 9,
+        "role": "user",
+        "content": "ID 3",
+        "created_at": "2026-12-23T05:22:33+03:00"
+      },
+      {
+        "id": 10,
+        "role": "assistant",
+        "content": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID.",
+        "created_at": "2026-12-23T05:22:35+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      },
+      {
+        "id": 11,
+        "role": "user",
+        "content": "3",
+        "created_at": "2026-12-23T05:22:38+03:00"
+      },
+      {
+        "id": 12,
+        "role": "assistant",
+        "content": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID.",
+        "created_at": "2026-12-23T05:22:40+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      },
+      {
+        "id": 13,
+        "role": "user",
+        "content": "среда (ID 3)",
+        "created_at": "2026-12-23T05:22:50+03:00"
+      },
+      {
+        "id": 14,
+        "role": "assistant",
+        "content": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID.",
+        "created_at": "2026-12-23T05:22:51+03:00",
+        "metadata": {
+          "status": "clarification_required",
+          "intent": {
+            "intent": "clarify",
+            "report_event_count": false,
+            "clarification_question": "Какое именно событие «Тренировка» переставить в среду: понедельник (ID 2), среда (ID 3) или пятница (ID 4)? Укажите день или ID."
+          },
+          "agents_called": [],
+          "retryable": false
+        }
+      }
+    ]
+  }
+]
